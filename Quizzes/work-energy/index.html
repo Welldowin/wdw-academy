@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ใบงาน งาน พลังงาน กฎอนุรักษ์พลังงาน กำลัง | WDW Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{--ink:#2d3a63;--muted:#6b7694;--bg:#f2f5fd;--card:#fff;--line:#dde4f5;--pri:#5b4fe0;--pri2:#2f80ff;--ok:#12a77b;--bad:#e8465f;--warn:#ff8a1f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#e8edff 0,#f6f8ff 260px,#f2f5fd 100%);color:var(--ink);font-family:'Noto Sans Thai','Kanit',sans-serif;line-height:1.6;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 90px}
+.hero{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#5b4fe0,#2f80ff);color:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 8px 24px rgba(70,80,200,.25)}
+.hero img{width:54px;height:54px;border-radius:14px;background:#fff;padding:4px;object-fit:contain}
+.hero h1{font:600 21px/1.3 'Kanit',sans-serif;margin:0}
+.hero p{margin:2px 0 0;font-size:13.5px;opacity:.92}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 8px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px;cursor:pointer;font:500 14px 'Kanit',sans-serif;color:var(--ink);text-align:center;line-height:1.3}
+.tab .ic{display:block;font-size:20px}
+.tab .cnt{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.tab.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 14px rgba(91,79,224,.3)}
+.tab.on .cnt{color:#dcd8ff}
+.tab.full::after{content:"✓";margin-left:4px;color:var(--ok);font-weight:700}
+.tab.on.full::after{color:#bff5df}
+.prog{height:9px;background:#e1e7f8;border-radius:99px;overflow:hidden;margin:2px 0 4px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#12a77b,#2f80ff);transition:width .3s}
+.progtxt{font-size:12.5px;color:var(--muted);text-align:right;margin-bottom:8px}
+.page{display:none}.page.on{display:block}
+.ptitle{font:600 20px 'Kanit',sans-serif;margin:8px 2px 2px}
+.pintro{margin:0 2px 10px;color:var(--muted);font-size:14px}
+.sec{font:600 16px 'Kanit',sans-serif;background:#eaf0ff;border-left:5px solid var(--pri2);border-radius:10px;padding:8px 12px;margin:18px 0 8px}
+.sec small{display:block;font:400 13px 'Noto Sans Thai',sans-serif;color:var(--muted)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(60,70,150,.05)}
+.qh{display:flex;gap:10px;align-items:flex-start}
+.no{flex:0 0 auto;min-width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;font:600 14px/30px 'Kanit',sans-serif;text-align:center}
+.qt{flex:1;font-size:16px}
+.fig{display:block;width:100%;max-width:470px;margin:10px auto 4px;background:#fafcff;border:1.5px solid var(--line);border-radius:14px}
+.ansrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ansrow label{font-weight:500}
+.inp{width:140px;padding:9px 12px;border:2px solid #c9d3ee;border-radius:12px;font:500 17px 'Kanit',sans-serif;color:var(--ink);background:#fff;text-align:center}
+.inp:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px rgba(47,128,255,.18)}
+.unit{font-weight:500}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opt{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer;background:#fff;font-size:15.5px;transition:.12s}
+.opt:hover{border-color:#aab8ee}
+.opt input{display:none}
+.opt .lt{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#e8edff;color:var(--pri);font:600 13px/26px 'Kanit',sans-serif;text-align:center}
+.opt.sel{border-color:var(--pri);background:#f0eeff}
+.opt.sel .lt{background:var(--pri);color:#fff}
+.opt.right{border-color:var(--ok);background:#e9fbf4}
+.opt.right .lt{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#fff0f2}
+.opt.wrong .lt{background:var(--bad);color:#fff}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.fb{margin-top:10px;border-radius:12px;padding:9px 12px;font-size:14.5px;display:none}
+.fb.show{display:block}
+.fb.ok{background:#e9fbf4;border:1.5px solid #9be3c8}
+.fb.bad{background:#fff0f2;border:1.5px solid #f6b5c0}
+.fb b{font-weight:600}
+.inp.right{border-color:var(--ok);background:#e9fbf4}.inp.wrong{border-color:var(--bad);background:#fff0f2}
+/* match */
+.mrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.mrow:last-child{border-bottom:0}
+.mrow .mt{flex:1 1 220px;font-size:15.5px}
+.msel{padding:7px 8px;border:2px solid #c9d3ee;border-radius:10px;font:500 16px 'Kanit',sans-serif;background:#fff;color:var(--ink);min-width:74px}
+.msel.right{border-color:var(--ok);background:#e9fbf4}.msel.wrong{border-color:var(--bad);background:#fff0f2}
+.mfb{flex:1 0 100%;font-size:13.5px;color:var(--bad);padding-left:38px;display:none}
+.mfb.show{display:block}
+.mright{margin-top:12px;background:#f6f8ff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.mright h4{margin:0 0 6px;font:600 14px 'Kanit',sans-serif;color:var(--muted)}
+.mright div{display:flex;gap:8px;padding:3px 0;font-size:15px}
+.mright b{flex:0 0 26px;color:var(--pri);font-family:'Kanit',sans-serif}
+/* conservation steps */
+.eqn{display:inline-block;background:#f0eeff;border:1.5px solid #cfc9ff;color:var(--pri);border-radius:10px;padding:2px 12px;font:600 17px 'Kanit',sans-serif;margin:8px 0 4px}
+.story{margin:6px 0 0;font-size:15.5px}
+.ask{margin:4px 0 0;font-weight:600;color:var(--pri2)}
+.step{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fcfdff;transition:.2s}
+.step.locked{opacity:.4;pointer-events:none}
+.step h4{margin:0 0 6px;font:600 15px 'Kanit',sans-serif;color:var(--pri)}
+.grp{margin:8px 0}
+.grp>span{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;background:#fff;font-size:14.5px;user-select:none}
+.chip input{display:none}
+.chip.sel{border-color:var(--pri);background:#f0eeff;color:var(--pri);font-weight:600}
+.chip.right{border-color:var(--ok);background:#e9fbf4;color:#0b7a58}
+.chip.wrong{border-color:var(--bad);background:#fff0f2;color:#b8203a}
+.chip.miss{border-style:dashed;border-color:var(--ok)}
+.btn{border:0;border-radius:12px;padding:9px 18px;font:600 15px 'Kanit',sans-serif;cursor:pointer;color:#fff;background:var(--pri2);margin-top:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.go{background:linear-gradient(120deg,#12a77b,#2f80ff)}
+.warn{color:var(--warn);font-size:13.5px;margin-top:6px;display:none}
+.navbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1.5px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center;z-index:20;backdrop-filter:blur(6px)}
+.navbar .btn{margin:0;min-width:130px}
+.hidden{display:none!important}
+.result{background:#fff;border:2px solid var(--pri);border-radius:20px;padding:18px;margin:14px 0;text-align:center;box-shadow:0 10px 28px rgba(91,79,224,.18)}
+.result .big{font:700 52px/1.1 'Kanit',sans-serif;color:var(--pri)}
+.result .big small{font-size:24px;color:var(--muted)}
+.result .msg{font:500 17px 'Kanit',sans-serif;margin:6px 0 12px}
+.rtab{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:15px}
+.rtab td,.rtab th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.rtab td:last-child,.rtab th:last-child{text-align:right;font-family:'Kanit',sans-serif;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img src="../assets/logo-wdw.png" alt="WDW" onerror="this.style.display='none'" />
+    <div>
+      <h1>ใบงาน งาน · พลังงาน · กฎอนุรักษ์พลังงาน · กำลัง</h1>
+      <p>ฟิสิกส์ · ใช้ g = 10 m/s² · ทำครบแล้วกด “ส่งใบงาน” เพื่อดูคะแนนรวมและเฉลย</p>
+    </div>
+  </header>
+  <section id="result" class="result hidden"></section>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="prog"><i id="progFill"></i></div>
+  <div class="progtxt" id="progTxt"></div>
+  <main id="pages"></main>
+</div>
+<div class="navbar">
+  <button class="btn ghost" id="prevBtn">← ย้อนกลับ</button>
+  <button class="btn" id="nextBtn">หน้าถัดไป →</button>
+  <button class="btn go hidden" id="submitBtn">🚀 ส่งใบงาน ดูคะแนน</button>
+</div>
+
+<script>
+/* ============ ตัวช่วยทั่วไป ============ */
+const g$ = (s,r=document)=>r.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LET = ['ก','ข','ค','ง','จ','ฉ','ช','ซ','ฌ','ญ'];
+
+/* ============ ตัวช่วยวาด SVG ============ */
+const K='#2d3a63',RED='#e8465f',BLU='#2f80ff',GRN='#12a77b',ORG='#ff8a1f',PUR='#6c5ce7',YEL='#ffd166';
+const f1 = n=>(+n).toFixed(1);
+const wrapSvg = b=>`<svg class="fig" viewBox="0 0 360 200" role="img">${b}</svg>`;
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.size||13}" fill="${o.col||K}" text-anchor="${o.a||'middle'}" font-weight="${o.w||500}" ${o.op?`opacity="${o.op}"`:''}>${s}</text>`;
+const L=(x1,y1,x2,y2,c=K,w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''} stroke-linecap="round"/>`;
+const ground=y=>`<rect x="0" y="${y}" width="360" height="${200-y}" fill="#e3e9f7"/>${L(0,y,360,y,K,2.5)}`;
+const rect=(x,y,w,h,fill,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??5}" fill="${fill}" stroke="${o.stroke||K}" stroke-width="${o.sw||2}" ${o.dash?'stroke-dasharray="5 4"':''} ${o.op?`opacity="${o.op}"`:''}/>`;
+const circ=(x,y,r,fill,o={})=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${o.stroke||K}" stroke-width="${o.sw||2}" ${o.dash?'stroke-dasharray="4 3"':''} ${o.op?`opacity="${o.op}"`:''}/>`;
+function AR(x1,y1,x2,y2,c=K,w=3){
+  const a=Math.atan2(y2-y1,x2-x1),l=Math.hypot(x2-x1,y2-y1),hl=Math.min(11,l*.6);
+  const bx=x2-hl*Math.cos(a),by=y2-hl*Math.sin(a),nx=-Math.sin(a)*hl*.45,ny=Math.cos(a)*hl*.45;
+  return `<line x1="${x1}" y1="${y1}" x2="${f1(bx)}" y2="${f1(by)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${f1(bx+nx)},${f1(by+ny)} ${f1(bx-nx)},${f1(by-ny)}" fill="${c}"/>`;
+}
+const dimV=(x,y1,y2,label,side='r',c=PUR)=>AR(x,(y1+y2)/2,x,y1,c,1.8)+AR(x,(y1+y2)/2,x,y2,c,1.8)+L(x-6,y1,x+6,y1,c,1.8)+L(x-6,y2,x+6,y2,c,1.8)+T(side==='r'?x+9:x-9,(y1+y2)/2+4,label,{col:c,a:side==='r'?'start':'end',w:600});
+const dimH=(x1,x2,y,label,c=PUR)=>AR((x1+x2)/2,y,x1,y,c,1.8)+AR((x1+x2)/2,y,x2,y,c,1.8)+L(x1,y-6,x1,y+6,c,1.8)+L(x2,y-6,x2,y+6,c,1.8)+T((x1+x2)/2,y-7,label,{col:c,w:600});
+function person(x,y,s,hand,op){
+  const hd=y-58*s,sh=y-46*s,hip=y-24*s;
+  let b=circ(x,hd,8*s,'#ffe0bd')+L(x,sh+8*s,x,hip,K,3.2)+L(x,hip,x-9*s,y,K,3.2)+L(x,hip,x+9*s,y,K,3.2);
+  if(hand) b+=L(x,sh+5*s,hand[0],hand[1],K,3.2);
+  return op?`<g opacity="${op}">${b}</g>`:b;
+}
+function zigH(x1,y,x2,n,amp,c=K){
+  const seg=(x2-x1-20)/(2*n);let p=`M${x1},${y} L${x1+10},${y}`;
+  for(let i=0;i<2*n;i++){p+=` L${f1(x1+10+seg*(i+.5))},${y+(i%2?amp:-amp)}`}
+  p+=` L${x2-10},${y} L${x2},${y}`;
+  return `<path d="${p}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+}
+function zigV(x,y1,y2,n,amp,c=K){ // y1 บน y2 ล่าง
+  const seg=(y2-y1-20)/(2*n);let p=`M${x},${y1} L${x},${y1+10}`;
+  for(let i=0;i<2*n;i++){p+=` L${x+(i%2?amp:-amp)},${f1(y1+10+seg*(i+.5))}`}
+  p+=` L${x},${y2-10} L${x},${y2}`;
+  return `<path d="${p}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+}
+
+/* ============ ภาพประกอบ (ฉาก) ============ */
+const SC={};
+SC.pull=o=>{
+  const gy=150,bx=90,bw=74,bh=48,by=gy-bh,sx=bx+bw,cy=by+bh/2,cx=bx+bw/2;
+  let b=ground(gy)+rect(bx,by,bw,bh,YEL)+T(cx,cy+5,o.m?o.m+' kg':'กล่อง',{size:14,w:600});
+  if(o.note)b+=T(180,22,o.note,{col:RED,w:600,size:14});
+  if(o.F!=null||o.Flab){
+    const th=o.th||0,a=th*Math.PI/180,len=88,ex=sx+len*Math.cos(a),ey=cy-len*Math.sin(a);
+    b+=AR(sx,cy,f1(ex),f1(ey),RED,4);
+    if(th>0&&th<90){
+      b+=L(sx,cy,sx+62,cy,K,1.5,1)+`<path d="M${sx+36},${cy} A36,36 0 0 0 ${f1(sx+36*Math.cos(a))},${f1(cy-36*Math.sin(a))}" fill="none" stroke="${K}" stroke-width="1.8"/>`+T(f1(sx+52*Math.cos(a/2)+4),f1(cy-52*Math.sin(a/2)*.9+4),th+'°',{size:12.5,w:600,a:'start'});
+    }
+    if(th===90)b+=T(sx+12,cy-4,'⊥ พื้น',{size:11,col:muted(),a:'start'});
+    b+=T(f1(ex+7),f1(ey+(th>=60?4:-4)),o.Flab||('F = '+o.F+' N'),{col:RED,a:'start',w:600});
+  }
+  if(o.f)b+=AR(bx,gy-10,40,gy-10,BLU,4)+T(18,gy-20,'f = '+o.f+' N',{col:BLU,a:'start',w:600});
+  if(o.mov)b+=AR(bx+8,by-14,bx+70,by-14,GRN,3)+T(bx+76,by-10,'เคลื่อนที่',{col:GRN,a:'start',w:600,size:12});
+  if(o.v)b+=AR(18,32,78,32,GRN,3)+T(86,36,'v = '+o.v+' m/s (คงที่)',{col:GRN,a:'start',w:600});
+  if(o.s)b+=L(cx,gy,cx,184,K,1,1)+L(cx+160,gy,cx+160,184,K,1,1)+dimH(cx,cx+160,178,'s = '+o.s+' m');
+  return wrapSvg(b);
+};
+function muted(){return '#6b7694'}
+SC.incline=o=>{
+  const x0=30,y0=172,x1=270,ph=104,al=Math.atan2(ph,x1-x0),ad=al*180/Math.PI;
+  const sin=Math.sin(al),cos=Math.cos(al),t=o.pos==null?.5:o.pos;
+  const Px=x0+(x1-x0)*t,Py=y0-ph*t,cX=Px-sin*15,cY=Py-cos*15;
+  let b=`<polygon points="${x0},${y0} ${x1},${y0} ${x1},${y0-ph}" fill="#dfe7fb" stroke="${K}" stroke-width="2.5"/>`;
+  b+=`<g transform="translate(${f1(Px)},${f1(Py)}) rotate(${f1(-ad)})">${rect(-25,-30,50,30,YEL)}${T(0,-10,o.m?o.m+' kg':'',{size:12.5,w:600})}</g>`;
+  const ux=cos,uy=-sin;
+  if(o.push){b+=AR(f1(cX),f1(cY),f1(cX+ux*70),f1(cY+uy*70),RED,4)+T(f1(cX+ux*70-6),f1(cY+uy*70-12),o.push,{col:RED,a:'middle',w:600,size:12.5});}
+  if(o.fr){const d=o.down?1:-1;b+=AR(f1(Px-sin*4),f1(Py-cos*4),f1(Px-sin*4+ux*(-d)*46),f1(Py-cos*4+uy*(-d)*46),BLU,3.5)+T(f1(Px+ux*(-d)*46-sin*22),f1(Py+uy*(-d)*46-cos*22),o.fr,{col:BLU,w:600,size:12.5,a:'middle'});}
+  if(o.mov){const d=o.down?-1:1;b+=AR(f1(cX+sin*0),f1(cY-26),f1(cX+ux*d*55),f1(cY-26+uy*d*55),GRN,3)+'';}
+  b+=L(x1,y0-ph,296,y0-ph,PUR,1,1)+dimV(296,y0-ph,y0,o.h?(String(o.h).startsWith('h')?o.h:'h = '+o.h+' m'):'','r');
+  if(o.L)b+=`<text transform="translate(${f1(160+sin*30)},${f1(120+cos*30)}) rotate(${f1(-ad)})" text-anchor="middle" font-size="13" font-weight="600" fill="${PUR}">ความยาว ${o.L} m</text>`;
+  return wrapSvg(b);
+};
+SC.coaster=o=>{
+  const gy=172,sc=118/o.hA,yA=gy-o.hA*sc,yB=gy-o.hB*sc,xA=70,xB=285,xV=175;
+  const Y=x=>x<=xA?yA:x<=xV?yA+(gy-yA)*(1-Math.cos(Math.PI*(x-xA)/(xV-xA)))/2:x<=xB?gy-(gy-yB)*(1-Math.cos(Math.PI*(x-xV)/(xB-xV)))/2:yB;
+  let pts='';for(let x=40;x<=335;x+=5)pts+=`${x},${f1(Y(x))} `;
+  let b=ground(gy)+`<polyline points="${pts}" fill="none" stroke="${K}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  b+=rect(xA-18,yA-19,36,15,ORG)+circ(xA-10,yA-3,4,'#fff')+circ(xA+10,yA-3,4,'#fff')+T(xA,yA-24,'A  v = 0',{w:600,size:12.5})+(o.m?T(xA-2,yA-37,'m = '+o.m+' kg',{col:muted(),size:12}):'');
+  b+=circ(xB,yB,6,PUR)+T(xB,yB-12,'B',{w:700,col:PUR,size:14});
+  b+=L(24,yA,xA-20,yA,PUR,1,1)+dimV(24,yA,gy,'hA = '+o.hA+' m','r');
+  b+=L(xB,yB,312,yB,PUR,1,1)+dimV(312,yB,gy,'hB = '+o.hB+' m','l');
+  b+=T(300,192,'ระดับอ้างอิง (h = 0)',{size:11,col:muted(),a:'end'});
+  return wrapSvg(b);
+};
+SC.drop=o=>{
+  const gy=184,ytop=44,ybot=gy-14,up=!!o.up,y1=up?ybot:ytop,y2=up?ytop:ybot,d=up?-1:1,mid=(ytop+ybot)/2,bx=150;
+  let b=ground(gy)+L(bx,ytop,bx,ybot,K,1.4,1)+circ(bx,y2,14,YEL,{op:.4,dash:1})+circ(bx,y1,14,YEL);
+  b+=AR(112,f1(mid-d*38),112,f1(mid+d*38),GRN,3.5)+T(120,f1(mid+4),up?'ขึ้น':'ลง',{col:GRN,a:'start',w:600,size:12});
+  if(o.top)b+=T(172,ytop-6,o.top,{a:'start',w:600,col:up?PUR:K,size:12.5});
+  if(o.bot)b+=T(172,ybot-6,o.bot,{a:'start',w:600,col:up?K:PUR,size:12.5});
+  if(o.m)b+=T(24,(up?ybot:ytop)+5,'m = '+o.m+' kg',{a:'start',w:600});
+  b+=L(bx+16,ytop,335,ytop,PUR,1,1)+dimV(335,ytop,gy,o.h||'','l');
+  if(o.note)b+=T(24,22,o.note,{a:'start',col:RED,w:600,size:12.5});
+  return wrapSvg(b);
+};
+SC.springH=o=>{
+  const gy=150,nat=130,len=o.mode==='stretch'?nat+38:o.mode==='free'?nat:nat-42,x2=24+len;
+  let b=ground(gy)+rect(8,56,16,94,'#b8c2dd',{rx:2})+zigH(24,gy-23,x2,9,11,PUR)+rect(x2,gy-46,66,46,YEL)+T(x2+33,gy-18,o.m?o.m+' kg':'',{size:14,w:600});
+  b+=L(24+nat,gy-62,24+nat,gy+12,K,1.4,1)+T(24+nat,gy-68,'ตำแหน่งสปริงปกติ',{size:11,col:muted()});
+  if(o.mode!=='free')b+=dimH(Math.min(x2,24+nat),Math.max(x2,24+nat),gy+26,o.xlab||'');
+  if(o.k)b+=T(24+len/2,gy-52,'k = '+o.k+' N/m',{col:PUR,w:600});
+  if(o.go)b+=AR(x2+76,gy-23,x2+150,gy-23,GRN,3.5)+T(x2+113,gy-32,'ปล่อย',{col:GRN,w:600,size:12.5});
+  if(o.E)b+=T(250,40,o.E,{col:RED,w:700,size:15});
+  return wrapSvg(b);
+};
+SC.springV=o=>{
+  const gy=184;let b=ground(gy);
+  if(o.mode==='launch'){
+    const nat=84,len=44,top=gy-len,ball=top-14;
+    b+=zigV(150,top,gy,6,13,PUR)+rect(120,top-3,60,4,K,{rx:1})+circ(150,ball-3,14,YEL)+T(150,ball+2,'m',{size:12,w:700});
+    b+=L(110,gy-nat,200,gy-nat,K,1.3,1)+dimV(222,gy-nat,top,o.xlab||'','r');
+    b+=AR(150,ball-22,150,56,GRN,3.5)+circ(150,40,14,YEL,{op:.4,dash:1})+T(150,44,'v = 0',{size:11,w:600,col:muted()});
+    b+=L(166,40,300,40,PUR,1,1)+L(168,top,300,top,PUR,1,1)+dimV(300,40,top,'h = ?','l');
+    b+=T(60,gy-30,'k = '+o.k+' N/m',{col:PUR,w:600,a:'middle'})+T(60,28,'m = '+o.m+' kg',{w:600});
+  }else{
+    const nat=72,top=gy-nat;
+    b+=zigV(150,top,gy,6,13,PUR)+rect(120,top-3,60,4,K,{rx:1})+circ(150,30,14,YEL)+T(150,34,'m',{size:12,w:700});
+    b+=AR(150,50,150,top-12,GRN,3)+dimV(230,44,top,o.hlab||'','r')+L(166,44,230,44,PUR,1,1)+L(188,top,230,top,PUR,1,1);
+    b+=T(60,gy-30,'สปริง k = ?',{col:PUR,w:600})+T(60,34,'m = '+o.m+' kg',{w:600})+T(290,gy-20,o.xnote||'',{size:12.5,col:RED,w:600});
+  }
+  return wrapSvg(b);
+};
+SC.pend=o=>{
+  const px=180,py=22,Ln=125,ph=50*Math.PI/180,bx=px-Ln*Math.sin(ph),by=py+Ln*Math.cos(ph),lowY=py+Ln;
+  let b=L(120,py,240,py,K,4)+L(px,py,px,lowY,K,1.4,1)+L(px,py,f1(bx),f1(by),K,2.5);
+  b+=`<path d="M${f1(bx)},${f1(by)} Q${px-50},${lowY+8} ${px},${lowY}" fill="none" stroke="${K}" stroke-width="1.4" stroke-dasharray="3 4"/>`;
+  b+=circ(px,lowY,13,YEL,{op:.45,dash:1})+circ(f1(bx),f1(by),13,YEL)+T(f1(bx+6),f1(by-20),'m = '+o.m+' kg',{w:600});
+  b+=L(30,lowY,230,lowY,K,1.3,1)+T(200,lowY+20,'ระดับต่ำสุด (h = 0)',{size:11.5,col:muted(),a:'start'});
+  b+=L(f1(bx-14),f1(by),64,f1(by),PUR,1,1)+dimV(64,by,lowY,'h = '+o.h+' m','l')+T(24,24,'ปล่อยจากหยุดนิ่ง',{size:12.5,col:RED,a:'start',w:600});
+  return wrapSvg(b);
+};
+SC.lift=o=>{
+  const gy=172;let b=ground(gy);
+  b+=rect(30,gy-34,52,34,YEL,{dash:1,op:.6})+T(56,gy-12,o.m+' kg',{size:12.5,w:600,op:.6});
+  b+=person(160,gy,1.4,[160,gy-118]);
+  b+=rect(134,gy-152,52,34,YEL)+T(160,gy-130,o.m+' kg',{size:13,w:600});
+  b+=AR(214,gy-130,214,gy-175,RED,3.5)+T(222,gy-150,'แรงยก F',{col:RED,a:'start',w:600})+'';
+  b+=L(188,gy-118,300,gy-118,PUR,1,1)+L(86,gy,300,gy,PUR,1,1)+dimV(300,gy-118,gy,o.h||'','l');
+  b+=T(24,24,'ยกขึ้นด้วยความเร็วคงที่',{a:'start',size:12.5,col:GRN,w:600});
+  return wrapSvg(b);
+};
+SC.carry=o=>{
+  const gy=150;let b=ground(gy);
+  b+=person(110,gy,1.5,[134,gy-48]);
+  b+=rect(124,gy-48,26,34,'#7ad7c1')+T(137,gy-27,'ถุง',{size:11,w:600});
+  b+=AR(137,gy-52,137,gy-100,RED,3.5)+T(145,gy-90,'แรงยก',{col:RED,a:'start',w:600,size:12.5});
+  b+=AR(190,gy-40,300,gy-40,GRN,3.5)+T(245,gy-48,'เดินในแนวราบ (v คงที่)',{col:GRN,w:600,size:12.5});
+  b+=L(110,gy,110,184,K,1,1)+L(310,gy,310,184,K,1,1)+dimH(110,310,178,o.d||'');
+  return wrapSvg(b);
+};
+SC.stairs=o=>{
+  const gy=172,n=5,sw=40,sh=18,x0=40;
+  let p=`${x0},${gy}`;for(let i=0;i<n;i++){p+=` ${x0+sw*i},${gy-sh*(i+1)} ${x0+sw*(i+1)},${gy-sh*(i+1)}`}
+  p+=` 315,${gy-sh*n} 315,${gy}`;
+  const ty=gy-sh*n;
+  let b=ground(gy)+`<polygon points="${p}" fill="#dfe7fb" stroke="${K}" stroke-width="2.5"/>`;
+  b+=person(58,gy,.95,null,.35)+person(270,ty,1.05,null);
+  b+=L(280,ty,338,ty,PUR,1,1)+dimV(338,ty,gy,o.h||'','l');
+  b+=T(24,24,o.m?'มวลคน '+o.m+' kg':'',{a:'start',w:600})+T(24,44,o.t?'ใช้เวลา '+o.t+' s':'',{a:'start',w:600,col:RED});
+  return wrapSvg(b);
+};
+SC.crane=o=>{
+  const gy=172;let b=ground(gy);
+  b+=rect(46,30,16,142,'#9fb0dc',{rx:2})+rect(26,22,284,12,ORG,{rx:3})+rect(26,34,26,26,'#b8c2dd')+rect(220,34,22,10,K,{rx:2});
+  b+=L(231,44,231,78,K,2.5)+rect(204,78,54,32,YEL)+T(231,99,o.m+' kg',{size:13,w:600});
+  b+=rect(204,gy-32,54,32,YEL,{dash:1,op:.5});
+  b+=AR(160,150,160,118,GRN,3.5)+T(150,138,'v คงที่',{col:GRN,a:'end',w:600,size:12.5});
+  b+=L(262,110,320,110,PUR,1,1)+L(262,gy,320,gy,PUR,1,1)+dimV(320,110,gy,o.h||'','l');
+  b+=T(90,24,'',{})+T(300,16,o.t?'ใช้เวลา '+o.t+' s':'',{a:'end',col:RED,w:600});
+  return wrapSvg(b);
+};
+SC.elevator=o=>{
+  const gy=192;let b=rect(100,8,150,184,'#eef2ff',{rx:3})+L(50,gy,300,gy,K,2.5);
+  b+=L(175,8,175,52,K,2.5)+rect(125,52,100,56,YEL)+T(175,76,'ลิฟต์ + คน',{size:13,w:600})+T(175,95,o.m+' kg',{size:13,w:600});
+  b+=rect(125,gy-56,100,56,YEL,{dash:1,op:.45});
+  b+=AR(270,150,270,100,GRN,3.5)+T(262,125,'v คงที่',{col:GRN,a:'end',w:600,size:12});
+  b+=L(228,108,330,108,PUR,1,1)+L(228,gy,330,gy,PUR,1,1)+dimV(330,108,gy,o.h||'','l');
+  b+=T(24,28,o.t?'ใช้เวลา '+o.t+' s':'',{a:'start',col:RED,w:600});
+  return wrapSvg(b);
+};
+SC.pump=o=>{
+  const gy=170;let b=ground(gy);
+  b+=rect(14,gy-26,92,26,'#8ecbff',{rx:4})+T(60,gy-8,'แหล่งน้ำ',{size:12,w:600});
+  b+=rect(116,gy-36,50,36,ORG)+T(141,gy-14,'ปั๊ม',{size:13,w:700,col:'#fff'});
+  b+=`<polyline points="141,${gy-36} 141,64 262,64" fill="none" stroke="${K}" stroke-width="5"/>`;
+  b+=rect(262,34,76,52,'#bfe3ff')+T(300,58,'ถังน้ำ',{w:600})+T(300,76,o.m+' kg',{size:12.5,w:600});
+  b+=L(170,86,230,86,PUR,1,1)+dimV(230,86,gy,o.h||'','r')+L(170,gy,230,gy,PUR,1,1);
+  b+=T(24,24,o.t?'ใช้เวลา '+o.t+' s':'',{col:RED,w:600,a:'start'});
+  return wrapSvg(b);
+};
+SC.motor=o=>{
+  const gy=184;let b=ground(gy);
+  b+=rect(236,22,90,44,'#9fb0dc')+T(281,40,'มอเตอร์',{w:700,size:14})+T(281,58,o.P||'',{size:12.5,col:RED,w:600});
+  b+=circ(215,44,16,'#fff')+L(215,60,215,98,K,2.5);
+  b+=rect(190,98,50,34,YEL)+T(215,120,o.m+' kg',{size:13,w:600})+rect(190,gy-34,50,34,YEL,{dash:1,op:.45});
+  b+=AR(150,150,150,112,GRN,3.5)+T(142,134,'v คงที่',{col:GRN,a:'end',w:600,size:12.5});
+  b+=L(244,132,90,132,PUR,1,1)+L(244,gy,90,gy,PUR,1,1)+dimV(90,132,gy,o.h||'','r');
+  b+=T(22,24,o.t?'ใช้เวลา '+o.t+' s':'',{a:'start',col:RED,w:600});
+  return wrapSvg(b);
+};
+function carG(x,y,s,lab){
+  return `<g>${rect(x,y-30*s,110*s,24*s,'#58b8ff',{rx:7})}${rect(x+24*s,y-48*s,58*s,20*s,'#9ad6ff',{rx:6})}${circ(x+26*s,y-4*s,10*s,'#444',{stroke:K})}${circ(x+86*s,y-4*s,10*s,'#444',{stroke:K})}${T(x+55*s,y-14*s,lab,{size:12.5*s,w:600,col:'#fff'})}</g>`;
+}
+SC.car=o=>{
+  const gy=150;let b=ground(gy)+carG(110,gy+4,1.2,o.m?o.m+' kg':'');
+  if(o.v)b+=AR(250,gy-30,328,gy-30,GRN,3.5)+T(289,gy-40,'v = '+o.v+' m/s',{col:GRN,w:600});
+  if(o.F)b+=AR(240,gy-64,320,gy-64,RED,4)+T(280,gy-72,'แรงฉุด F = '+o.F+' N',{col:RED,w:600,size:12.5});
+  if(o.vc)b+=T(180,24,'ความเร็วคงที่',{col:GRN,w:600});
+  return wrapSvg(b);
+};
+SC.mover=o=>{
+  const gy=150;let b=ground(gy);
+  if(o.kind==='two'){
+    b+=carG(24,gy+4,.85,o.m+' kg')+AR(30,gy-62,92,gy-62,GRN,3.5)+T(62,gy-70,'v₁ = '+o.v1+' m/s',{col:GRN,w:600,size:12.5});
+    b+=AR(150,gy-30,206,gy-30,K,2.5)+T(178,gy-38,'เร็วขึ้น',{size:12});
+    b+=carG(224,gy+4,.85,o.m+' kg')+AR(230,gy-62,320,gy-62,RED,3.5)+T(275,gy-70,'v₂ = '+o.v2+' m/s',{col:RED,w:600,size:12.5});
+    return wrapSvg(b);
+  }
+  if(o.kind==='ball'){
+    b+=circ(120,gy-18,18,'#ff8a5b')+T(120,gy-14,'m',{size:13,w:700,col:'#fff'})+T(120,gy-46,'m = '+o.m+' kg',{w:600})+AR(150,gy-18,260,gy-18,GRN,4)+T(205,gy-28,'v = '+o.v+' m/s',{col:GRN,w:600});
+    return wrapSvg(b);
+  }
+  b+=rect(100,gy-50,90,50,YEL)+T(145,gy-20,'m = '+o.m+' kg',{w:600,size:14})+AR(200,gy-25,310,gy-25,GRN,4)+T(255,gy-35,o.v?'v = '+o.v+' m/s':'v = ?',{col:GRN,w:700});
+  if(o.E)b+=T(180,40,o.E,{col:RED,w:700,size:16});
+  return wrapSvg(b);
+};
+SC.cliff=o=>{
+  const gy=170,hp=100;let b=ground(gy)+rect(30,gy-hp,150,hp,'#c9b8a0',{rx:2});
+  b+=T(105,gy-hp/2+4,o.base||'หน้าผา',{col:'#6f5a3d',w:600});
+  b+=rect(80,gy-hp-36,50,36,YEL)+T(105,gy-hp-12,o.m+' kg',{size:13,w:600});
+  b+=L(184,gy-hp,260,gy-hp,PUR,1,1)+dimV(250,gy-hp,gy,o.h||'','r')+T(300,gy+20,'ระดับอ้างอิง = พื้น',{size:11.5,col:muted(),a:'end'});
+  if(o.E)b+=T(270,40,o.E,{col:RED,w:700,size:15});
+  return wrapSvg(b);
+};
+SC.well=o=>{
+  const gy=64;let b=`<rect x="0" y="${gy}" width="360" height="136" fill="#e3e9f7"/>`+rect(110,gy,140,130,'#b9a78a',{rx:2})+rect(124,gy,112,130,'#f2efe8',{rx:0,sw:1});
+  b+=L(0,gy,110,gy,K,2.5)+L(250,gy,360,gy,K,2.5)+L(110,gy,250,gy,K,1.3,1)+T(300,gy-8,'ระดับอ้างอิง (พื้น)',{size:11.5,col:muted()});
+  b+=L(180,gy,180,118,K,1.8)+rect(155,118,50,34,YEL)+T(180,140,o.m+' kg',{size:13,w:600});
+  b+=L(206,gy,300,gy,PUR,1,1)+L(206,118+34,300,118+34,PUR,1,1)+dimV(300,gy,152,o.h||'','l');
+  return wrapSvg(b);
+};
+SC.graph=o=>{
+  const ox=48,oy=156,w=280,h=116,xs=w/o.xmax,ys=h/o.ymax;
+  const P=([x,y])=>`${f1(ox+x*xs)},${f1(oy-y*ys)}`;
+  let b=L(ox,oy,ox+w+6,oy,K,2.2)+L(ox,oy,ox,oy-h-8,K,2.2)+AR(ox+w-6,oy,ox+w+8,oy,K,2.2)+AR(ox,oy-h+6,ox,oy-h-10,K,2.2);
+  const poly=o.pts.map(P).join(' ');
+  b+=`<polygon points="${poly}" fill="rgba(91,79,224,.22)" stroke="none"/><polyline points="${poly}" fill="none" stroke="${PUR}" stroke-width="3" stroke-linejoin="round"/>`;
+  (o.xt||[]).forEach(x=>{b+=L(ox+x*xs,oy,ox+x*xs,oy+5,K,1.6)+T(ox+x*xs,oy+19,x,{size:12.5})});
+  (o.yt||[]).forEach(y=>{b+=L(ox-5,oy-y*ys,ox,oy-y*ys,K,1.6)+L(ox,oy-y*ys,ox+w,oy-y*ys,'#c9d3ee',1,1)+T(ox-9,oy-y*ys+4,y,{size:12.5,a:'end'})});
+  b+=T(ox+w,oy+33,'ระยะ s (m)',{a:'end',w:600,size:12.5})+T(ox+6,oy-h-8,'แรง F (N)',{a:'start',w:600,size:12.5})+T(ox-6,oy+16,'0',{size:12,a:'end'});
+  return wrapSvg(b);
+};
+const IMG=(spec)=>spec?SC[spec[0]](spec[1]||{}):'';
+
+/* ============ ข้อมูลข้อสอบ ============ */
+const PAGES=[];
+
+/* ---------- หน้า 1 : งาน ---------- */
+PAGES.push({id:'work',tab:'งาน',ic:'🏋️',title:'หน้า 1 · งาน (Work)',intro:'W = F·s·cosθ · หน่วยจูล (J) · งานเป็นสเกลาร์',secs:[
+ {type:'match',title:'ตอน ก · จับคู่ (ข้อ 1–10)',hint:'เลือกตัวอักษรทางขวาที่ตรงกับข้อความทางซ้ายที่สุด (ใช้ตัวเลือกละ 1 ครั้ง)',perm:[6,2,9,0,4,7,1,8,3,5],items:[
+  {l:'งาน (W) ในทางฟิสิกส์',r:'ผลคูณของแรงในแนวการกระจัดกับระยะการกระจัด'},
+  {l:'หน่วย SI ของงาน',r:'จูล (J)'},
+  {l:'แรงตั้งฉากกับทิศการเคลื่อนที่ (θ = 90°)',r:'งานเป็นศูนย์ (W = 0)'},
+  {l:'แรงทำมุม 180° กับการกระจัด (ทิศตรงข้าม)',r:'งานเป็นลบ'},
+  {l:'พื้นที่ใต้กราฟระหว่างแรง F กับการกระจัด s',r:'งานของแรงนั้น'},
+  {l:'1 จูล เท่ากับ',r:'1 นิวตัน·เมตร (N·m)'},
+  {l:'งานของแรงลัพธ์ที่กระทำต่อวัตถุ',r:'เท่ากับการเปลี่ยนแปลงพลังงานจลน์ของวัตถุ'},
+  {l:'งานของแรงโน้มถ่วงขณะวัตถุตกลงมา (แรงกับการกระจัดทิศเดียวกัน)',r:'งานเป็นบวก'},
+  {l:'แรงอยู่ในแนวเดียวกับการกระจัด (θ = 0°)',r:'cos 0° = 1 จึงได้ W = F·s'},
+  {l:'งานเป็นปริมาณชนิดใด',r:'สเกลาร์ (มีแต่ขนาด ไม่มีทิศทาง)'}
+ ]},
+ {type:'fill',title:'ตอน ข · เติมคำตอบ (ข้อ 11–20)',hint:'กรอกเฉพาะตัวเลข (ติดลบให้ใส่เครื่องหมาย −)',items:[
+  {q:'ออกแรง 20 N ลากกล่องไปตามพื้นราบเป็นระยะ 5 m โดยแรงอยู่ในแนวเดียวกับการเคลื่อนที่ งานที่ทำได้เท่ากับ',u:'J',a:100,img:['pull',{F:20,th:0,s:5}],exp:'W = F·s·cosθ = 20 × 5 × cos 0° = 20 × 5 × 1 = <b>100 J</b>'},
+  {q:'ออกแรง 50 N ดึงกล่องด้วยเชือกที่ทำมุม 60° กับแนวราบ ให้กล่องเลื่อนไป 10 m งานของแรงดึงเท่ากับ',u:'J',a:250,img:['pull',{F:50,th:60,s:10}],exp:'W = Fs cosθ = 50 × 10 × cos 60° = 50 × 10 × 0.5 = <b>250 J</b>'},
+  {q:'ยกกล่องมวล 4 kg ขึ้นสูง 3 m ด้วยความเร็วคงที่ (แรงยกเท่ากับน้ำหนัก) งานของแรงยกเท่ากับ',u:'J',a:120,img:['lift',{m:4,h:'3 m'}],exp:'แรงยก F = mg = 4 × 10 = 40 N · W = F·h = 40 × 3 = <b>120 J</b>'},
+  {q:'แรง 10 N ชี้ขึ้นในแนวดิ่ง ขณะที่กล่องเลื่อนไปตามพื้นราบ 8 m (แรงตั้งฉากกับการกระจัด) งานของแรงนี้เท่ากับ',u:'J',a:0,img:['pull',{F:10,th:90,s:8}],exp:'θ = 90° → cos 90° = 0 → W = 10 × 8 × 0 = <b>0 J</b>'},
+  {q:'กล่องไถลไปบนพื้น 4 m โดยมีแรงเสียดทาน 15 N ต้านการเคลื่อนที่ งานของแรงเสียดทานเท่ากับ (ใส่เครื่องหมายด้วย)',u:'J',a:-60,neg:1,img:['pull',{f:15,s:4,mov:1}],exp:'แรงเสียดทานทิศตรงข้ามการเคลื่อนที่ θ = 180° → W = 15 × 4 × cos 180° = 15 × 4 × (−1) = <b>−60 J</b>'},
+  {q:'จากกราฟ แรงที่ดึงวัตถุเพิ่มจาก 0 เป็น 8 N เมื่อวัตถุเคลื่อนที่ไป 5 m (เส้นตรง) งานที่ทำเท่ากับพื้นที่ใต้กราฟ คือ',u:'J',a:20,img:['graph',{xmax:6,ymax:10,pts:[[0,0],[5,8],[5,0]],xt:[5],yt:[8]}],exp:'พื้นที่ใต้กราฟ = สามเหลี่ยม = ½ × ฐาน × สูง = ½ × 5 × 8 = <b>20 J</b>'},
+  {q:'วัตถุมวล 2 kg เลื่อนลงตามพื้นเอียงลื่นยาว 5 m สูง 3 m งานของน้ำหนักวัตถุเท่ากับ',u:'J',a:60,img:['incline',{h:3,L:5,m:2,pos:.8,mov:1,down:1}],exp:'งานของน้ำหนัก = mgh (ใช้เฉพาะความสูง) = 2 × 10 × 3 = <b>60 J</b>'},
+  {q:'แรง 40 N ในแนวเดียวกับการเคลื่อนที่ ทำงานได้ 200 J วัตถุเคลื่อนที่ไปไกลเท่ากับ',u:'m',a:5,exp:'W = F·s → s = W/F = 200 / 40 = <b>5 m</b>'},
+  {q:'แรงลัพธ์ทำงาน 25 J กับวัตถุมวล 2 kg ที่หยุดนิ่ง ทำให้วัตถุมีอัตราเร็วสุดท้ายเท่ากับ',u:'m/s',a:5,exp:'W = ΔE<sub>k</sub> = ½mv² → 25 = ½(2)v² → v² = 25 → v = <b>5 m/s</b>'},
+  {q:'ชายคนหนึ่งแบกถุงเดินในแนวราบ 100 m ด้วยความเร็วคงที่ งานของแรงที่ใช้ยกถุงเท่ากับ',u:'J',a:0,img:['carry',{d:'100 m'}],exp:'แรงยกถุงชี้ขึ้น ตั้งฉากกับการเคลื่อนที่ (แนวราบ) → cos 90° = 0 → W = <b>0 J</b>'}
+ ]},
+ {type:'mcq',title:'ตอน ค · ปรนัย 4 ตัวเลือก (ข้อ 21–30)',hint:'เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว',items:[
+  {q:'ออกแรง 80 N ดึงกล่องตามเชือกที่ทำมุม 60° กับแนวราบ ให้กล่องเลื่อนไป 10 m งานของแรงดึงเป็นกี่จูล',img:['pull',{F:80,th:60,s:10}],o:['200 J','400 J','693 J','800 J'],a:1,exp:'W = Fs cosθ = 80 × 10 × 0.5 = <b>400 J</b> (693 J ได้จากการใช้ cos 30° ผิดมุม)'},
+  {q:'ผลักกล่องมวล 5 kg ขึ้นไปตามพื้นเอียงลื่นยาว 4 m สูง 2 m ด้วยความเร็วคงที่ งานของแรงผลักเป็นกี่จูล',img:['incline',{h:2,L:4,m:5,pos:.25,push:'F',mov:0}],o:['100 J','25 J','50 J','200 J'],a:0,exp:'ความเร็วคงที่ งานของแรงผลัก = เพิ่มพลังงานศักย์ = mgh = 5 × 10 × 2 = <b>100 J</b> (หรือ F = mg sinθ = 25 N × 4 m = 100 J)'},
+  {q:'จากกราฟแรง–ระยะทาง งานที่แรงทำได้ตลอด 6 m เป็นกี่จูล',img:['graph',{xmax:7,ymax:12,pts:[[0,10],[2,10],[2,5],[6,5],[6,0],[0,0]],xt:[2,6],yt:[5,10]}],o:['40 J','20 J','30 J','60 J'],a:0,exp:'แบ่งพื้นที่: 0–2 m = 10 × 2 = 20 J · 2–6 m = 5 × 4 = 20 J · รวม <b>40 J</b>'},
+  {q:'ดึงกล่องด้วยแรง 30 N ไปตามพื้นราบ 6 m โดยมีแรงเสียดทาน 10 N ต้านอยู่ งานของแรงลัพธ์ (งานรวม) เป็นกี่จูล',img:['pull',{F:30,th:0,s:6,f:10}],o:['60 J','80 J','100 J','120 J'],a:3,exp:'แรงลัพธ์ = 30 − 10 = 20 N · W<sub>รวม</sub> = 20 × 6 = <b>120 J</b>'},
+  {q:'ชายคนหนึ่งถือถุงเดินไปตามพื้นราบด้วยความเร็วคงที่ ข้อใดกล่าวถึงงานของแรงที่มือยกถุงได้ถูกต้อง',img:['carry',{d:'ระยะที่เดินได้'}],o:['เป็นบวก เพราะถุงเคลื่อนที่ไปข้างหน้า','เป็นลบ เพราะแรงต้านการตกของถุง','เป็นศูนย์ เพราะแรงยกตั้งฉากกับการกระจัด','มีค่ามากที่สุดเมื่อเดินเร็วที่สุด'],a:2,exp:'แรงยกชี้ขึ้น แต่ถุงเคลื่อนที่ในแนวราบ → θ = 90° → W = 0'},
+  {q:'โยนลูกบอลมวล 0.5 kg ขึ้นไปสูง 4 m งานของแรงโน้มถ่วง (น้ำหนัก) ขณะลูกบอลขึ้นไปเป็นกี่จูล',img:['drop',{up:1,m:0.5,h:'4 m',top:'จุดสูงสุด',bot:'โยนขึ้น'}],o:['−20 J','−2 J','2 J','20 J'],a:0,exp:'น้ำหนักชี้ลง แต่ลูกบอลเคลื่อนที่ขึ้น (ทิศตรงข้าม) → W = −mgh = −0.5 × 10 × 4 = <b>−20 J</b>'},
+  {q:'ปั้นจั่นยกตู้มวล 200 kg ขึ้นสูง 5 m ด้วยความเร็วคงที่ งานของแรงดึงจากสายเคเบิลเป็นกี่จูล',img:['crane',{m:200,h:'5 m'}],o:['1,000 J','2,000 J','5,000 J','10,000 J'],a:3,exp:'แรงดึง = mg = 200 × 10 = 2,000 N · W = 2,000 × 5 = <b>10,000 J</b>'},
+  {q:'ออกแรงดึงกล่องตามเชือกที่ทำมุม 60° กับแนวราบ ให้เลื่อนไป 10 m ได้งาน 300 J แรงดึงมีขนาดกี่นิวตัน',img:['pull',{Flab:'F = ?',th:60,s:10,note:'W = 300 J'}],o:['30 N','45 N','60 N','90 N'],a:2,exp:'W = Fs cosθ → 300 = F × 10 × 0.5 = 5F → F = <b>60 N</b>'},
+  {q:'“งาน” ในทางฟิสิกส์เป็นปริมาณชนิดใด',o:['สเกลาร์ เพราะมีแต่ขนาด','เวกเตอร์ เพราะมีขนาดและทิศทาง','เวกเตอร์ เพราะเกิดจากแรง','ไม่ใช่ปริมาณทางฟิสิกส์'],a:0,exp:'งานได้จากผลคูณเชิงสเกลาร์ (dot product) ของแรงและการกระจัด จึงเป็น <b>สเกลาร์</b> (แต่มีค่าบวก ลบ หรือศูนย์ได้)'},
+  {q:'หน่วยของงานในหน่วยฐาน SI คือข้อใด',o:['kg·m/s²','kg·m²/s²','kg·m²/s³','kg·m/s'],a:1,exp:'1 J = 1 N·m = 1 (kg·m/s²)·m = <b>kg·m²/s²</b>'}
+ ]}
+]});
+
+/* ---------- หน้า 2 : พลังงาน ---------- */
+PAGES.push({id:'energy',tab:'พลังงาน',ic:'⚡',title:'หน้า 2 · พลังงานจลน์ ศักย์โน้มถ่วง ศักย์ยืดหยุ่น',intro:'E<sub>k</sub> = ½mv² · E<sub>p</sub> = mgh · E<sub>s</sub> = ½kx²',secs:[
+ {type:'match',title:'ตอน ก · จับคู่ (ข้อ 1–10)',hint:'เลือกตัวอักษรทางขวาที่ตรงกับข้อความทางซ้าย (ใช้ตัวเลือกละ 1 ครั้ง)',perm:[3,8,0,5,9,1,6,2,7,4],items:[
+  {l:'พลังงานจลน์ของวัตถุมวล m ความเร็ว v',r:'E<sub>k</sub> = ½mv²'},
+  {l:'พลังงานศักย์โน้มถ่วงของวัตถุมวล m สูง h',r:'E<sub>p</sub> = mgh'},
+  {l:'พลังงานศักย์ยืดหยุ่นของสปริงที่ยืด/หดเป็นระยะ x',r:'E<sub>s</sub> = ½kx²'},
+  {l:'หน่วยของค่านิจสปริง k',r:'นิวตันต่อเมตร (N/m)'},
+  {l:'ความเร็วเพิ่มเป็น 2 เท่า (มวลคงที่)',r:'E<sub>k</sub> เพิ่มเป็น 4 เท่า'},
+  {l:'ยืดสปริงเพิ่มเป็น 2 เท่าของเดิม',r:'E<sub>s</sub> เพิ่มเป็น 4 เท่า'},
+  {l:'ระดับอ้างอิงของพลังงานศักย์โน้มถ่วง',r:'ระดับที่กำหนดให้ E<sub>p</sub> = 0'},
+  {l:'วัตถุหยุดนิ่ง (v = 0)',r:'E<sub>k</sub> = 0'},
+  {l:'มวลลดเหลือครึ่งหนึ่ง ความเร็วเท่าเดิม',r:'E<sub>k</sub> ลดเหลือครึ่งหนึ่ง'},
+  {l:'วัตถุอยู่ต่ำกว่าระดับอ้างอิง',r:'E<sub>p</sub> มีค่าติดลบ'}
+ ]},
+ {type:'fill',title:'ตอน ข · เติมคำตอบ (ข้อ 11–20)',hint:'กรอกเฉพาะตัวเลข (ติดลบให้ใส่เครื่องหมาย −)',items:[
+  {q:'รถยนต์มวล 1,000 kg วิ่งด้วยอัตราเร็ว 10 m/s พลังงานจลน์ของรถเท่ากับ',u:'J',a:50000,img:['car',{m:1000,v:10}],exp:'E<sub>k</sub> = ½mv² = ½ × 1000 × 10² = <b>50,000 J</b>'},
+  {q:'ก้อนหินมวล 2 kg วางอยู่บนหน้าผาสูง 5 m จากพื้น (พื้นเป็นระดับอ้างอิง) พลังงานศักย์โน้มถ่วงเท่ากับ',u:'J',a:100,img:['cliff',{m:2,h:'h = 5 m',base:'หน้าผา'}],exp:'E<sub>p</sub> = mgh = 2 × 10 × 5 = <b>100 J</b>'},
+  {q:'สปริงค่านิจ k = 200 N/m ถูกอัดเข้าไป 0.1 m เก็บพลังงานศักย์ยืดหยุ่นเท่ากับ',u:'J',a:1,img:['springH',{k:200,m:2,xlab:'x = 0.1 m'}],exp:'E<sub>s</sub> = ½kx² = ½ × 200 × (0.1)² = ½ × 200 × 0.01 = <b>1 J</b>'},
+  {q:'ลูกบอลมวล 0.5 kg เคลื่อนที่ด้วยอัตราเร็ว 4 m/s พลังงานจลน์ของลูกบอลเท่ากับ',u:'J',a:4,img:['mover',{kind:'ball',m:0.5,v:4}],exp:'E<sub>k</sub> = ½mv² = ½ × 0.5 × 4² = ½ × 0.5 × 16 = <b>4 J</b>'},
+  {q:'หนังสือมวล 1.5 kg วางบนชั้นสูง 2 m จากพื้นห้อง ถ้าเลือกพื้นห้องเป็นระดับอ้างอิง หนังสือมีพลังงานศักย์เท่ากับ',u:'J',a:30,img:['cliff',{m:1.5,h:'h = 2 m',base:'ชั้นวาง'}],exp:'E<sub>p</sub> = mgh = 1.5 × 10 × 2 = <b>30 J</b>'},
+  {q:'ถังมวล 2 kg ห้อยอยู่ในบ่อลึกจากปากบ่อ 3 m ถ้าเลือกปากบ่อ (พื้น) เป็นระดับอ้างอิง ถังมีพลังงานศักย์เท่ากับ (ใส่เครื่องหมายด้วย)',u:'J',a:-60,neg:1,img:['well',{m:2,h:'3 m'}],exp:'ถังอยู่ต่ำกว่าระดับอ้างอิง h = −3 m → E<sub>p</sub> = mgh = 2 × 10 × (−3) = <b>−60 J</b>'},
+  {q:'สปริงถูกยืดออก 0.2 m เก็บพลังงานศักย์ยืดหยุ่นไว้ 4 J สปริงนี้มีค่านิจ k เท่ากับ',u:'N/m',a:200,img:['springH',{mode:'stretch',m:2,xlab:'x = 0.2 m',E:'E = 4 J',go:0}],exp:'E<sub>s</sub> = ½kx² → 4 = ½ × k × (0.2)² = 0.02k → k = <b>200 N/m</b>'},
+  {q:'วัตถุมวล 5 kg มีพลังงานจลน์ 90 J วัตถุนั้นกำลังเคลื่อนที่ด้วยอัตราเร็วเท่ากับ',u:'m/s',a:6,img:['mover',{m:5,E:'Ek = 90 J'}],exp:'E<sub>k</sub> = ½mv² → 90 = ½ × 5 × v² → v² = 36 → v = <b>6 m/s</b>'},
+  {q:'วัตถุมวล 3 kg มีพลังงานศักย์โน้มถ่วง 150 J เมื่อเทียบกับพื้น วัตถุอยู่สูงจากพื้นเท่ากับ',u:'m',a:5,img:['cliff',{m:3,h:'h = ?',base:'ที่สูง',E:'Ep = 150 J'}],exp:'E<sub>p</sub> = mgh → 150 = 3 × 10 × h → h = <b>5 m</b>'},
+  {q:'รถมวล 2 kg เพิ่มอัตราเร็วจาก 2 m/s เป็น 6 m/s พลังงานจลน์ของรถเพิ่มขึ้นเท่ากับ',u:'J',a:32,img:['mover',{kind:'two',m:2,v1:2,v2:6}],exp:'ΔE<sub>k</sub> = ½m(v₂² − v₁²) = ½ × 2 × (36 − 4) = <b>32 J</b>'}
+ ]}
+]});
+
+/* ---------- หน้า 3 : กฎอนุรักษ์พลังงาน ---------- */
+const NM={k:'E<sub>k</sub> (จลน์)',p:'E<sub>p</sub> (ศักย์โน้มถ่วง)',s:'E<sub>s</sub> (ศักย์ยืดหยุ่น)','0':'ไม่มีพลังงาน (0)'};
+const NW={'+':'W₊ งานจากแรงดึง/ผลัก','-':'W₋ งานจากแรงเสียดทาน/แรงต้าน','0':'ไม่มีงาน (0)'};
+PAGES.push({id:'cons',tab:'กฎอนุรักษ์',ic:'♻️',title:'หน้า 3 · กฎอนุรักษ์พลังงาน',intro:'ทำทีละขั้น: ① เลือกพลังงาน/งาน ตามสมการ E₁ + W = E₂ → ② คำนวณเติมคำ → ③ เลือกคำตอบสุดท้าย (ตรวจแต่ละขั้นแล้วจึงไปขั้นต่อไป · g = 10 m/s², ระดับอ้างอิงตามที่ระบุในภาพ)',secs:[
+ {type:'cons',title:'ข้อ 1–15 · 3 ขั้นตอนต่อข้อ',hint:'ขั้น 1: เลือกชนิดพลังงานตอนแรก (E₁) งานจากแรงภายนอก (W) และพลังงานตอนหลัง (E₂) · ขั้น 2: เติมค่าในการคำนวณ · ขั้น 3: เลือกคำตอบสุดท้าย',items:[
+ {img:['drop',{m:2,h:'h = 20 m',top:'ปล่อยจากหยุดนิ่ง (v = 0)',bot:'ก่อนถึงพื้น v = ?'}],story:'ปล่อยลูกบอลมวล 2 kg จากที่สูง 20 m ให้ตกลงมาอย่างอิสระ (ไม่คิดแรงต้านอากาศ) เทียบพื้นเป็นระดับอ้างอิง',ask:'หาอัตราเร็วของลูกบอลก่อนถึงพื้น',
+  s1:{E1:['p'],W:['0'],E2:['k'],exp:'ตอนแรกลอยสูงและหยุดนิ่ง → มีแค่ E<sub>p</sub> (E<sub>k</sub> = 0) · ไม่มีแรงภายนอกหรือแรงต้าน → W = 0 · ก่อนถึงพื้น h = 0 → เหลือแค่ E<sub>k</sub>'},
+  s2:{pre:'E<sub>p1</sub> = mgh = 2 × 10 × 20 =',u:'J',a:400,exp:'E<sub>p1</sub> = 400 J จึงได้ 400 = ½ × 2 × v²'},
+  s3:{q:'อัตราเร็วก่อนถึงพื้น (m/s)',o:['10','14','20','40'],u:'m/s',a:2,exp:'400 = ½(2)v² → v² = 400 → v = <b>20 m/s</b>'}},
+ {img:['drop',{up:1,m:0.5,h:'h = ?',top:'จุดสูงสุด (v = 0)',bot:'โยนขึ้น v₀ = 20 m/s'}],story:'โยนลูกบอลมวล 0.5 kg ขึ้นในแนวดิ่งจากพื้นด้วยอัตราเร็วต้น 20 m/s (ไม่คิดแรงต้านอากาศ) เทียบพื้นเป็นระดับอ้างอิง',ask:'หาความสูงสูงสุดที่ลูกบอลขึ้นไปถึง',
+  s1:{E1:['k'],W:['0'],E2:['p'],exp:'ตอนแรกอยู่ที่พื้นและมีความเร็ว → E<sub>k</sub> · ไม่มีงานจากแรงอื่น W = 0 · จุดสูงสุดหยุดนิ่งชั่วขณะ → เหลือ E<sub>p</sub>'},
+  s2:{pre:'E<sub>k1</sub> = ½mv² = ½ × 0.5 × 20² =',u:'J',a:100,exp:'E<sub>k1</sub> = 100 J → 100 = mgh = 0.5 × 10 × h'},
+  s3:{q:'ความสูงสูงสุด (m)',o:['10','20','40','100'],u:'m',a:1,exp:'100 = 0.5 × 10 × h = 5h → h = <b>20 m</b>'}},
+ {img:['drop',{m:1,h:'h = 15 m',top:'โยนลง v₀ = 10 m/s',bot:'ก่อนถึงพื้น v = ?'}],story:'โยนก้อนหินมวล 1 kg ลงในแนวดิ่งจากที่สูง 15 m ด้วยอัตราเร็วต้น 10 m/s (ไม่คิดแรงต้านอากาศ) เทียบพื้นเป็นระดับอ้างอิง',ask:'หาอัตราเร็วของก้อนหินก่อนถึงพื้น',
+  s1:{E1:['k','p'],W:['0'],E2:['k'],exp:'ตอนแรกมีทั้งความเร็วและความสูง → E<sub>k</sub> + E<sub>p</sub> · W = 0 · ก่อนถึงพื้น h = 0 → เหลือ E<sub>k</sub>'},
+  s2:{pre:'E₁ = ½mv₀² + mgh = 50 + 150 =',u:'J',a:200,exp:'½(1)(10)² = 50 J · (1)(10)(15) = 150 J → E₁ = 200 J'},
+  s3:{q:'อัตราเร็วก่อนถึงพื้น (m/s)',o:['5','10','15','20'],u:'m/s',a:3,exp:'200 = ½(1)v² → v² = 400 → v = <b>20 m/s</b>'}},
+ {img:['coaster',{hA:25,hB:5,m:100}],story:'รถรางมวล 100 kg ปล่อยจากจุด A สูง 25 m เหนือพื้นอ้างอิง โดยเริ่มจากหยุดนิ่ง ไถลลงไปตามรางลื่น แล้วขึ้นไปถึงจุด B สูง 5 m',ask:'หาอัตราเร็วของรถรางที่จุด B',
+  s1:{E1:['p'],W:['0'],E2:['k','p'],exp:'ที่ A หยุดนิ่ง → มีเฉพาะ E<sub>p</sub> · รางลื่น W = 0 · ที่ B ยังสูงอยู่และกำลังเคลื่อนที่ → E<sub>k</sub> + E<sub>p</sub>'},
+  s2:{pre:'E<sub>p2</sub> = mgh<sub>B</sub> = 100 × 10 × 5 =',u:'J',a:5000,exp:'E<sub>p1</sub> = 100 × 10 × 25 = 25,000 J ; E<sub>p2</sub> = 5,000 J → 25,000 = ½(100)v² + 5,000'},
+  s3:{q:'อัตราเร็วที่จุด B (m/s)',o:['20','22','30','50'],u:'m/s',a:0,exp:'20,000 = 50v² → v² = 400 → v = <b>20 m/s</b>'}},
+ {img:['springH',{k:200,m:2,xlab:'x = 0.2 m',go:1}],story:'อัดสปริง k = 200 N/m เข้าไป 0.2 m แล้วปล่อยให้ดันก้อนมวล 2 kg บนพื้นราบลื่น (ไม่มีแรงเสียดทาน) ก้อนเริ่มจากหยุดนิ่ง',ask:'หาอัตราเร็วของก้อนมวลเมื่อหลุดจากสปริง',
+  s1:{E1:['s'],W:['0'],E2:['k'],exp:'ตอนแรกสปริงถูกอัดและก้อนหยุดนิ่ง → E<sub>s</sub> · พื้นลื่น W = 0 · หลุดจากสปริง สปริงกลับสู่ความยาวปกติ (E<sub>s</sub> = 0) → E<sub>k</sub>'},
+  s2:{pre:'E<sub>s</sub> = ½kx² = ½ × 200 × (0.2)² =',u:'J',a:4,exp:'E<sub>s</sub> = ½ × 200 × 0.04 = 4 J → 4 = ½(2)v²'},
+  s3:{q:'อัตราเร็ว (m/s)',o:['1','1.4','2','4'],u:'m/s',a:2,exp:'4 = ½(2)v² = v² → v = <b>2 m/s</b>'}},
+ {img:['springV',{mode:'launch',k:800,m:0.2,xlab:'x = 0.1 m'}],story:'อัดสปริง k = 800 N/m ลง 0.1 m วางลูกบอลมวล 0.2 kg ไว้บนสปริง แล้วปล่อย ลูกบอลถูกดีดขึ้น (ไม่คิดแรงต้านอากาศ) ให้ระดับที่ปล่อยเป็นระดับอ้างอิง',ask:'หาความสูงสูงสุดของลูกบอลเหนือตำแหน่งที่ปล่อย',
+  s1:{E1:['s'],W:['0'],E2:['p'],exp:'ตอนแรกสปริงถูกอัด ลูกบอลหยุดนิ่ง → E<sub>s</sub> (E<sub>p</sub> = 0 เพราะอยู่ที่ระดับอ้างอิง) · W = 0 · จุดสูงสุดหยุดนิ่ง → E<sub>p</sub>'},
+  s2:{pre:'E<sub>s</sub> = ½kx² = ½ × 800 × (0.1)² =',u:'J',a:4,exp:'E<sub>s</sub> = ½ × 800 × 0.01 = 4 J → 4 = mgh = 0.2 × 10 × h'},
+  s3:{q:'ความสูงสูงสุด (m)',o:['1','2','4','8'],u:'m',a:1,exp:'4 = 2h → h = <b>2 m</b>'}},
+ {img:['pull',{f:10,s:10,m:2,mov:1,Flab:undefined,note:'v₀ = 10 m/s → หยุดนิ่ง'}],story:'ก้อนมวล 2 kg ไถลบนพื้นราบหยาบด้วยอัตราเร็วต้น 10 m/s มีแรงเสียดทานคงที่ 10 N จนหยุดนิ่ง',ask:'หาระยะทางที่ก้อนไถลไปก่อนหยุด',
+  s1:{E1:['k'],W:['-'],E2:['0'],exp:'ตอนแรกมีความเร็ว → E<sub>k</sub> · แรงเสียดทานทำงานลบ → W₋ · ตอนหยุดนิ่งอยู่ที่ระดับเดิม E₂ = 0'},
+  s2:{pre:'E₁ = E<sub>k1</sub> = ½mv² = ½ × 2 × 10² =',u:'J',a:100,exp:'E₁ = 100 J ; สมการ 100 − f·s = 0 → 100 = 10 × s'},
+  s3:{q:'ระยะทางก่อนหยุด (m)',o:['10','20','50','100'],u:'m',a:0,exp:'100 = 10s → s = <b>10 m</b>'}},
+ {img:['pull',{F:30,th:0,s:5,f:10,m:2,note:'เริ่มจากหยุดนิ่ง'}],story:'ดึงก้อนมวล 2 kg บนพื้นราบหยาบด้วยแรง 30 N ในแนวราบ ขณะที่มีแรงเสียดทาน 10 N ก้อนเริ่มจากหยุดนิ่งและเคลื่อนที่ไป 5 m',ask:'หาอัตราเร็วของก้อนหลังเคลื่อนที่ครบ 5 m',
+  s1:{E1:['0'],W:['+','-'],E2:['k'],exp:'ตอนแรกหยุดนิ่งบนพื้น E₁ = 0 · แรงดึงทำงานบวก W₊ และแรงเสียดทานทำงานลบ W₋ · ตอนหลังมีความเร็ว → E<sub>k</sub>'},
+  s2:{pre:'W รวม = (30 × 5) − (10 × 5) =',u:'J',a:100,exp:'W₊ = 150 J, W₋ = −50 J → W รวม = 100 J = ½(2)v²'},
+  s3:{q:'อัตราเร็ว (m/s)',o:['5','7','8','10'],u:'m/s',a:3,exp:'100 = ½(2)v² = v² → v = <b>10 m/s</b>'}},
+ {img:['incline',{h:5,L:6,m:2,pos:.82,fr:'f = 6 N',down:1,mov:1}],story:'ก้อนมวล 2 kg ไถลจากหยุดนิ่งที่ยอดพื้นเอียงสูง 5 m ยาว 6 m โดยมีแรงเสียดทาน 6 N ตลอดทาง เทียบฐานพื้นเอียงเป็นระดับอ้างอิง',ask:'หาอัตราเร็วของก้อนที่ปลายล่างของพื้นเอียง',
+  s1:{E1:['p'],W:['-'],E2:['k'],exp:'ยอดพื้นเอียงหยุดนิ่ง → E<sub>p</sub> · แรงเสียดทานทำงานลบ → W₋ · ปลายล่าง h = 0 → E<sub>k</sub>'},
+  s2:{pre:'E<sub>k2</sub> = mgh − f·L = (2)(10)(5) − (6)(6) =',u:'J',a:64,exp:'100 − 36 = 64 J = ½(2)v²'},
+  s3:{q:'อัตราเร็วที่ปลายล่าง (m/s)',o:['6','8','10','12'],u:'m/s',a:1,exp:'64 = v² → v = <b>8 m/s</b> (ถ้าไม่มีแรงเสียดทานจะได้ 10 m/s)'}},
+ {img:['pend',{m:0.5,h:0.8}],story:'ปล่อยลูกตุ้มมวล 0.5 kg จากหยุดนิ่งที่ตำแหน่งสูงกว่าจุดต่ำสุด 0.8 m (ไม่คิดแรงต้านอากาศ) ให้จุดต่ำสุดเป็นระดับอ้างอิง',ask:'หาอัตราเร็วของลูกตุ้มที่จุดต่ำสุด',
+  s1:{E1:['p'],W:['0'],E2:['k'],exp:'ตอนปล่อยหยุดนิ่งและอยู่สูง → E<sub>p</sub> · แรงตึงเชือกตั้งฉากกับการเคลื่อนที่ (ไม่ทำงาน) W = 0 · จุดต่ำสุด h = 0 → E<sub>k</sub>'},
+  s2:{pre:'E<sub>p1</sub> = mgh = 0.5 × 10 × 0.8 =',u:'J',a:4,exp:'E<sub>p1</sub> = 4 J = ½(0.5)v²'},
+  s3:{q:'อัตราเร็วที่จุดต่ำสุด (m/s)',o:['2','3','4','8'],u:'m/s',a:2,exp:'4 = 0.25v² → v² = 16 → v = <b>4 m/s</b>'}},
+ {img:['incline',{h:2,L:5,m:10,pos:.9,push:'F',mov:0}],story:'ผลักกล่องมวล 10 kg ที่หยุดนิ่งที่โคนพื้นเอียงลื่น ขึ้นไปจนถึงยอดสูง 2 m ซึ่งกล่องมีอัตราเร็ว 2 m/s ให้โคนพื้นเอียงเป็นระดับอ้างอิง',ask:'หางานของแรงผลักทั้งหมด',
+  s1:{E1:['0'],W:['+'],E2:['k','p'],exp:'ตอนแรกหยุดนิ่งที่ระดับอ้างอิง E₁ = 0 · แรงผลักทำงานบวก W₊ · ที่ยอดสูงและมีความเร็ว → E<sub>k</sub> + E<sub>p</sub>'},
+  s2:{pre:'E<sub>p2</sub> = mgh = 10 × 10 × 2 =',u:'J',a:200,exp:'E<sub>p2</sub> = 200 J ; E<sub>k2</sub> = ½(10)(2)² = 20 J'},
+  s3:{q:'งานของแรงผลัก (J)',o:['220','180','200','240'],u:'J',a:0,exp:'0 + W = 20 + 200 → W = <b>220 J</b>'}},
+ {img:['incline',{h:'h = ?',L:'',m:2,pos:.2,fr:'f',mov:1}],story:'ก้อนมวล 2 kg พุ่งขึ้นพื้นเอียงหยาบจากโคนด้วยอัตราเร็ว 10 m/s ตลอดทางแรงเสียดทานทำงานรวม −20 J จนก้อนหยุดนิ่งชั่วขณะที่ความสูง h (โคนเป็นระดับอ้างอิง)',ask:'หาความสูง h ที่ก้อนขึ้นไปถึง',
+  s1:{E1:['k'],W:['-'],E2:['p'],exp:'โคนพื้นเอียงมีความเร็ว → E<sub>k</sub> · แรงเสียดทานทำงานลบ → W₋ · จุดหยุดนิ่งชั่วขณะที่สูงขึ้น → E<sub>p</sub>'},
+  s2:{pre:'E<sub>p2</sub> = E<sub>k1</sub> − |W<sub>f</sub>| = 100 − 20 =',u:'J',a:80,exp:'E<sub>k1</sub> = ½(2)(10)² = 100 J → E<sub>p2</sub> = 80 J'},
+  s3:{q:'ความสูง h (m)',o:['2','4','5','8'],u:'m',a:1,exp:'80 = mgh = 2 × 10 × h = 20h → h = <b>4 m</b>'}},
+ {img:['springH',{k:400,m:1,xlab:'x = 0.1 m',go:1,f:0.5}],story:'อัดสปริง k = 400 N/m เข้าไป 0.1 m ปล่อยให้ดันก้อนมวล 1 kg บนพื้นราบหยาบ แรงเสียดทาน 0.5 N คงที่ตลอดทาง ก้อนเริ่มจากหยุดนิ่งจนหยุดนิ่งอีกครั้ง',ask:'หาระยะทางที่ก้อนเคลื่อนที่ได้ทั้งหมด',
+  s1:{E1:['s'],W:['-'],E2:['0'],exp:'ตอนแรกสปริงอัด ก้อนหยุดนิ่ง → E<sub>s</sub> · แรงเสียดทานทำงานลบ → W₋ · ตอนสุดท้ายหยุดนิ่งที่ระดับเดิม E₂ = 0'},
+  s2:{pre:'E<sub>s</sub> = ½kx² = ½ × 400 × (0.1)² =',u:'J',a:2,exp:'E<sub>s</sub> = 2 J → 2 − 0.5 × s = 0'},
+  s3:{q:'ระยะทางทั้งหมด (m)',o:['1','2','3','4'],u:'m',a:3,exp:'2 = 0.5s → s = <b>4 m</b>'}},
+ {img:['drop',{m:2,h:'h = 10 m',top:'ปล่อยจากหยุดนิ่ง',bot:'ก่อนถึงพื้น v = 10 m/s',note:'มีแรงต้านอากาศ'}],story:'ปล่อยวัตถุมวล 2 kg จากที่สูง 10 m พบว่าก่อนถึงพื้นมีอัตราเร็ว 10 m/s (มีแรงต้านอากาศ ทำให้เร็วน้อยกว่าตกอิสระ) เทียบพื้นเป็นระดับอ้างอิง',ask:'หางานของแรงต้านอากาศ (ขนาด) ตลอดการตก',
+  s1:{E1:['p'],W:['-'],E2:['k'],exp:'ตอนแรกอยู่สูงและหยุดนิ่ง → E<sub>p</sub> · แรงต้านอากาศทำงานลบ → W₋ · ก่อนถึงพื้นมีความเร็ว → E<sub>k</sub>'},
+  s2:{pre:'E<sub>k2</sub> = ½mv² = ½ × 2 × 10² =',u:'J',a:100,exp:'E<sub>k2</sub> = 100 J ; E<sub>p1</sub> = 2 × 10 × 10 = 200 J'},
+  s3:{q:'ขนาดงานของแรงต้านอากาศ (J)',o:['50','80','100','200'],u:'J',a:2,exp:'200 + W = 100 → W = −100 J ขนาด = <b>100 J</b>'}},
+ {img:['springV',{mode:'drop',m:1,hlab:'1.5 m',xnote:'อัดสปริง x = 0.1 m'}],story:'ปล่อยลูกเหล็กมวล 1 kg จากหยุดนิ่ง ให้ตกลงบนสปริงจากความสูง 1.5 m เหนือปลายสปริง ทำให้สปริงถูกอัดลงสูงสุด 0.1 m ที่ลูกเหล็กหยุดนิ่งชั่วขณะ (ไม่คิดแรงต้านอากาศ) ให้จุดอัดต่ำสุดเป็นระดับอ้างอิง',ask:'หาค่านิจสปริง k',
+  s1:{E1:['p'],W:['0'],E2:['s'],exp:'ตอนแรกหยุดนิ่งและอยู่สูง → E<sub>p</sub> · W = 0 · ที่จุดอัดต่ำสุดหยุดนิ่งชั่วขณะที่ระดับอ้างอิง → E<sub>s</sub>'},
+  s2:{pre:'E<sub>p1</sub> = mg(h + x) = 1 × 10 × (1.5 + 0.1) =',u:'J',a:16,exp:'ลูกเหล็กเคลื่อนที่ลงรวม 1.5 + 0.1 = 1.6 m → E<sub>p1</sub> = 16 J = E<sub>s</sub>'},
+  s3:{q:'ค่านิจสปริง k (N/m)',o:['3,200','1,600','6,400','16,000'],u:'N/m',a:0,exp:'16 = ½k(0.1)² = 0.005k → k = <b>3,200 N/m</b>'}}
+ ]}
+]});
+
+/* ---------- หน้า 4 : กำลัง ---------- */
+PAGES.push({id:'power',tab:'กำลัง',ic:'🔋',title:'หน้า 4 · กำลัง (Power)',intro:'P = W/t = F·v · หน่วยวัตต์ (W) = จูล/วินาที · 1 kW = 1,000 W',secs:[
+ {type:'mcq',title:'ข้อ 1–15 · ปรนัย 4 ตัวเลือก',hint:'เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว · ใช้ g = 10 m/s²',items:[
+  {q:'ปั้นจั่นยกวัตถุมวล 500 kg ขึ้นสูง 10 m ด้วยความเร็วคงที่ ใช้เวลา 20 s กำลังเฉลี่ยของปั้นจั่นเป็นเท่าใด',img:['crane',{m:500,h:'10 m',t:20}],o:['250 W','2,500 W','5,000 W','25,000 W'],a:1,exp:'W = mgh = 500 × 10 × 10 = 50,000 J · P = W/t = 50,000/20 = <b>2,500 W</b>'},
+  {q:'เด็กมวล 60 kg วิ่งขึ้นบันไดสูง 5 m ใช้เวลา 10 s กำลังเฉลี่ยของเด็กเป็นเท่าใด',img:['stairs',{m:60,h:'h = 5 m',t:10}],o:['30 W','300 W','600 W','3,000 W'],a:1,exp:'W = mgh = 60 × 10 × 5 = 3,000 J · P = 3,000/10 = <b>300 W</b>'},
+  {q:'เครื่องจักรทำงาน 600 J ใน 30 s กำลังของเครื่องจักรเป็นเท่าใด',o:['20 W','200 W','18,000 W','0.05 W'],a:0,exp:'P = W/t = 600/30 = <b>20 W</b>'},
+  {q:'รถยนต์ใช้แรงฉุด 2,000 N เคลื่อนที่ด้วยความเร็วคงที่ 20 m/s กำลังของเครื่องยนต์เป็นเท่าใด',img:['car',{m:'',v:20,F:'2,000',vc:1}],o:['4 kW','20 kW','40 kW','400 kW'],a:2,exp:'P = Fv = 2,000 × 20 = 40,000 W = <b>40 kW</b>'},
+  {q:'หน่วยของ “กำลัง” คือข้อใด',o:['จูล (J)','นิวตัน·เมตร (N·m)','นิวตัน·วินาที (N·s)','จูลต่อวินาที (J/s)'],a:3,exp:'P = W/t จึงมีหน่วย J/s ซึ่งเรียกว่า <b>วัตต์ (W)</b>'},
+  {q:'เครื่องสูบน้ำสูบน้ำมวล 100 kg ขึ้นไปยังถังที่สูง 5 m ใน 10 s กำลังเฉลี่ยของเครื่องสูบน้ำเป็นเท่าใด',img:['pump',{m:100,h:'h = 5 m',t:10}],o:['5 W','50 W','500 W','5,000 W'],a:2,exp:'W = mgh = 100 × 10 × 5 = 5,000 J · P = 5,000/10 = <b>500 W</b>'},
+  {q:'มอเตอร์กำลัง 2 kW ทำงานต่อเนื่อง 5 นาที จะทำงานได้เท่าใด',o:['600 kJ','120 kJ','10 kJ','6,000 kJ'],a:0,exp:'P = 2,000 W · t = 5 × 60 = 300 s · W = Pt = 2,000 × 300 = 600,000 J = <b>600 kJ</b>'},
+  {q:'ลากเกวียนด้วยแรง 50 N ที่ทำมุม 60° กับแนวราบ ให้เคลื่อนที่ด้วยความเร็วคงที่ 4 m/s กำลังของแรงลากเป็นเท่าใด',img:['pull',{F:50,th:60,v:4}],o:['50 W','100 W','173 W','200 W'],a:1,exp:'P = F·v·cosθ = 50 × 4 × cos 60° = 50 × 4 × 0.5 = <b>100 W</b>'},
+  {q:'คนสองคนยกกล่องหนักเท่ากันขึ้นสูงเท่ากัน A ใช้เวลา 10 s ส่วน B ใช้เวลา 20 s กำลังเฉลี่ยของ A : B เป็นอัตราส่วนเท่าใด',o:['1 : 2','1 : 4','4 : 1','2 : 1'],a:3,exp:'งานเท่ากัน P ∝ 1/t → P<sub>A</sub> : P<sub>B</sub> = 20 : 10 = <b>2 : 1</b>'},
+  {q:'ลิฟต์พร้อมผู้โดยสารมวลรวม 800 kg เคลื่อนที่ขึ้นสูง 30 m ด้วยความเร็วคงที่ใช้เวลา 20 s กำลังที่มอเตอร์ลิฟต์ใช้ยกเป็นเท่าใด',img:['elevator',{m:800,h:'30 m',t:20}],o:['1.2 kW','2.4 kW','12 kW','240 kW'],a:2,exp:'W = mgh = 800 × 10 × 30 = 240,000 J · P = 240,000/20 = 12,000 W = <b>12 kW</b>'},
+  {q:'ปล่อยลูกบอลมวล 2 kg ให้ตกอย่างอิสระจากที่สูง 20 m ใช้เวลา 2 s กำลังเฉลี่ยของแรงโน้มถ่วงที่กระทำต่อลูกบอลเป็นเท่าใด',img:['drop',{m:2,h:'20 m',top:'ปล่อย (v = 0)',bot:'ถึงพื้นใน 2 s'}],o:['200 W','100 W','400 W','20 W'],a:0,exp:'W = mgh = 2 × 10 × 20 = 400 J · P = 400/2 = <b>200 W</b>'},
+  {q:'นักยกน้ำหนักยกบาร์เบลมวล 80 kg ขึ้นสูง 2.5 m ด้วยความเร็วคงที่ใช้เวลา 5 s กำลังเฉลี่ยในการยกเป็นเท่าใด',o:['40 W','400 W','1,000 W','2,000 W'],a:1,exp:'W = mgh = 80 × 10 × 2.5 = 2,000 J · P = 2,000/5 = <b>400 W</b>'},
+  {q:'มอเตอร์ได้รับกำลังไฟฟ้า 1,000 W ใช้ยกวัตถุมวล 50 kg ขึ้นสูง 10 m ด้วยความเร็วคงที่ ใช้เวลา 10 s ประสิทธิภาพของมอเตอร์เป็นเท่าใด',img:['motor',{m:50,h:'10 m',t:10,P:'รับกำลัง 1,000 W'}],o:['10%','40%','50%','100%'],a:2,exp:'กำลังที่ยกได้ = mgh/t = (50 × 10 × 10)/10 = 500 W · ประสิทธิภาพ = 500/1,000 × 100 = <b>50%</b>'},
+  {q:'ชายคนหนึ่งลากกล่องด้วยแรง 100 N ในแนวราบเป็นระยะ 20 m ใช้เวลา 10 s กำลังเฉลี่ยในการลากเป็นเท่าใด',o:['200 W','20 W','2,000 W','2 W'],a:0,exp:'W = Fs = 100 × 20 = 2,000 J · P = 2,000/10 = <b>200 W</b>'},
+  {q:'รถยนต์กำลังเครื่องยนต์ 60 kW ใช้แรงฉุด 3,000 N จะเคลื่อนที่ด้วยความเร็วคงที่เท่าใด',o:['5 m/s','10 m/s','15 m/s','20 m/s'],a:3,exp:'P = Fv → v = P/F = 60,000/3,000 = <b>20 m/s</b>'}
+ ]}
+]});
+
+/* ============ สร้างหน้า ============ */
+const S={};            // คำตอบ
+const META=[];         // รายการข้อทั้งหมด (สำหรับตรวจ)
+let submitted=false,cur=0;
+const permInv=perm=>{const inv=[];perm.forEach((o,p)=>inv[o]=p);return inv;};
+const fmtNum=v=>{const n=Number(v);return Math.abs(n)>=10000?n.toLocaleString('en-US'):String(n)};
+
+function buildPage(pg,pi){
+  let n=0,html=`<div class="page" data-p="${pi}"><h2 class="ptitle">${pg.ic} ${pg.title}</h2><p class="pintro">${pg.intro}</p>`;
+  pg.secs.forEach((sec,si)=>{
+    html+=`<div class="sec">${sec.title}<small>${sec.hint}</small></div>`;
+    if(sec.type==='match'){
+      const inv=permInv(sec.perm);
+      html+='<div class="card">';
+      sec.items.forEach((it,i)=>{
+        n++;const id=`${pg.id}-m${i}`;
+        META.push({id,p:pi,type:'match',ans:inv[i],pr:it.r,w:1});
+        html+=`<div class="mrow" id="q-${id}"><span class="no">${n}</span><span class="mt">${it.l}</span><select class="msel" data-id="${id}"><option value="">—</option>${sec.perm.map((o,p)=>`<option value="${p}">${LET[p]}</option>`).join('')}</select><span class="mfb" id="fb-${id}"></span></div>`;
+      });
+      html+=`<div class="mright"><h4>ตัวเลือกคำตอบ</h4>${sec.perm.map((o,p)=>`<div><b>${LET[p]}</b><span>${sec.items[o].r}</span></div>`).join('')}</div></div>`;
+    }else if(sec.type==='fill'){
+      sec.items.forEach((it,i)=>{
+        n++;const id=`${pg.id}-f${n}`;
+        META.push({id,p:pi,type:'fill',ans:it.a,exp:it.exp,u:it.u,w:1});
+        html+=`<div class="card" id="q-${id}"><div class="qh"><span class="no">${n}</span><div class="qt">${it.q}</div></div>${IMG(it.img)}<div class="ansrow"><label>คำตอบ</label><input class="inp" data-id="${id}" inputmode="${it.neg?'text':'decimal'}" autocomplete="off" placeholder="ตัวเลข" /><span class="unit">${it.u}</span></div><div class="fb" id="fb-${id}"></div></div>`;
+      });
+    }else if(sec.type==='mcq'){
+      sec.items.forEach((it,i)=>{
+        n++;const id=`${pg.id}-c${n}`;
+        META.push({id,p:pi,type:'mcq',ans:it.a,exp:it.exp,o:it.o,w:1});
+        html+=`<div class="card" id="q-${id}"><div class="qh"><span class="no">${n}</span><div class="qt">${it.q}</div></div>${IMG(it.img)}<div class="opts">${it.o.map((t,k)=>`<label class="opt" data-k="${k}"><input type="radio" name="${id}" data-id="${id}" value="${k}"><span class="lt">${LET[k]}</span><span>${t}</span></label>`).join('')}</div><div class="fb" id="fb-${id}"></div></div>`;
+      });
+    }else if(sec.type==='cons'){
+      sec.items.forEach((it,i)=>{
+        n++;const id=`${pg.id}-k${n}`;
+        META.push({id,p:pi,type:'cons',it,w:1});
+        S[id]={E1:[],W:[],E2:[],s2:'',s3:null,chk:[0,0,0]};
+        const grp=(g,lab,opts,names)=>`<div class="grp"><span>${lab}</span><div class="chips">${opts.map(k=>`<label class="chip" data-g="${g}" data-k="${k}"><input type="checkbox" data-id="${id}" data-g="${g}" value="${k}">${names[k]}</label>`).join('')}</div></div>`;
+        html+=`<div class="card" id="q-${id}"><div class="qh"><span class="no">${n}</span><div class="qt"><p class="story" style="margin:0">${it.story}</p><p class="ask">${it.ask}</p></div></div>${IMG(it.img)}
+<div class="step" id="st-${id}-0"><h4>ขั้นที่ 1 · เลือกพลังงานและงาน ตามสมการ <span class="eqn">E₁ + W = E₂</span></h4>
+${grp('E1','E₁ พลังงานตอนแรก (เลือกได้หลายข้อ)',['k','p','s','0'],NM)}${grp('W','W งานจากแรงภายนอก/แรงต้านระหว่างเคลื่อนที่',['+','-','0'],NW)}${grp('E2','E₂ พลังงานตอนหลัง (เลือกได้หลายข้อ)',['k','p','s','0'],NM)}
+<button class="btn" data-act="chk" data-id="${id}" data-st="0">ตรวจขั้นที่ 1</button><div class="warn" id="wn-${id}-0">โปรดเลือกอย่างน้อย 1 ข้อในแต่ละหมวดก่อนตรวจ</div><div class="fb" id="fb-${id}-0"></div></div>
+<div class="step locked" id="st-${id}-1"><h4>ขั้นที่ 2 · คำนวณเติมคำ</h4><div class="ansrow"><span>${it.s2.pre}</span><input class="inp" data-id="${id}" data-s="2" inputmode="decimal" autocomplete="off" placeholder="?" /><span class="unit">${it.s2.u}</span></div>
+<button class="btn" data-act="chk" data-id="${id}" data-st="1">ตรวจขั้นที่ 2</button><div class="warn" id="wn-${id}-1">กรอกตัวเลขก่อนตรวจ</div><div class="fb" id="fb-${id}-1"></div></div>
+<div class="step locked" id="st-${id}-2"><h4>ขั้นที่ 3 · คำตอบสุดท้าย: ${it.s3.q}</h4><div class="opts">${it.s3.o.map((t,k)=>`<label class="opt" data-k="${k}"><input type="radio" name="${id}-3" data-id="${id}" data-s="3" value="${k}"><span class="lt">${LET[k]}</span><span>${t} ${it.s3.u}</span></label>`).join('')}</div>
+<button class="btn" data-act="chk" data-id="${id}" data-st="2">ตรวจขั้นที่ 3</button><div class="warn" id="wn-${id}-2">เลือกคำตอบก่อนตรวจ</div><div class="fb" id="fb-${id}-2"></div></div></div>`;
+      });
+    }
+  });
+  return html+'</div>';
+}
+
+/* ============ ตรวจคำตอบ ============ */
+const parse=s=>{
+  if(s==null)return null;
+  const t=String(s).replace(/[−–—]/g,'-').replace(/,/g,'').replace(/[^0-9.\-]/g,'');
+  if(t===''||t==='-'||t==='.')return null;
+  const v=parseFloat(t);return isNaN(v)?null:v;
+};
+const numOk=(s,a)=>{const v=parse(s);return v!==null&&Math.abs(v-a)<=Math.max(.01,Math.abs(a)*.005)};
+const setEq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function s1ok(m){const s=S[m.id],a=m.it.s1;return setEq(s.E1,a.E1)&&setEq(s.W,a.W)&&setEq(s.E2,a.E2)}
+function s2ok(m){return numOk(S[m.id].s2,m.it.s2.a)}
+function s3ok(m){return S[m.id].s3===m.it.s3.a}
+function isAnswered(m){
+  if(m.type==='cons'){const s=S[m.id];return s.chk[2]||(s.s3!==null)}
+  return S[m.id]!==undefined&&S[m.id]!==''&&S[m.id]!==null;
+}
+function score(m){
+  if(m.type==='match')return S[m.id]!==undefined&&S[m.id]!==''&&+S[m.id]===m.ans?1:0;
+  if(m.type==='fill')return numOk(S[m.id],m.ans)?1:0;
+  if(m.type==='mcq')return S[m.id]!==undefined&&+S[m.id]===m.ans?1:0;
+  return ((s1ok(m)?1:0)+(s2ok(m)?1:0)+(s3ok(m)?1:0))/3;
+}
+
+/* ============ เฉลย/ฟีดแบ็ก ============ */
+function setFb(id,ok,html){const el=g$('#fb-'+id);el.className='fb show '+(ok?'ok':'bad');el.innerHTML=html}
+function lockInputs(root){root.querySelectorAll('input,select').forEach(e=>e.disabled=true)}
+function showFeedback(m){
+  const card=g$('#q-'+m.id);
+  if(m.type==='match'){
+    const ok=score(m)===1,sel=card.querySelector('select');
+    sel.classList.add(ok?'right':'wrong');sel.disabled=true;
+    if(!ok){const el=g$('#fb-'+m.id);el.classList.add('show');el.innerHTML=`✘ เฉลย: <b>${LET[m.ans]}</b> — ${m.pr}`}
+  }else if(m.type==='fill'){
+    const ok=score(m)===1,inp=card.querySelector('.inp');inp.classList.add(ok?'right':'wrong');inp.disabled=true;
+    setFb(m.id,ok,(ok?'✔ ถูกต้อง<br>':`✘ เฉลย: <b>${fmtNum(m.ans)} ${m.u}</b><br>`)+m.exp);
+  }else if(m.type==='mcq'){
+    const ok=score(m)===1;
+    card.querySelectorAll('.opt').forEach(l=>{const k=+l.dataset.k;l.querySelector('input').disabled=true;if(k===m.ans)l.classList.add('right');else if(l.classList.contains('sel'))l.classList.add('wrong')});
+    setFb(m.id,ok,(ok?'✔ ถูกต้อง<br>':`✘ เฉลย: <b>${LET[m.ans]}. ${m.o[m.ans]}</b><br>`)+m.exp);
+  }else if(m.type==='cons'){
+    [0,1,2].forEach(i=>{if(!S[m.id].chk[i])checkStep(m,i,true)});
+  }
+}
+function checkStep(m,i,force){
+  const id=m.id,s=S[id],it=m.it;
+  if(s.chk[i])return;
+  const st=g$(`#st-${id}-${i}`);
+  if(!force){
+    let bad=false;
+    if(i===0&&(!s.E1.length||!s.W.length||!s.E2.length))bad=true;
+    if(i===1&&parse(s.s2)===null)bad=true;
+    if(i===2&&s.s3===null)bad=true;
+    if(bad){g$(`#wn-${id}-${i}`).style.display='block';return}
+  }
+  g$(`#wn-${id}-${i}`).style.display='none';
+  st.classList.remove('locked');
+  s.chk[i]=1;
+  let ok,html;
+  if(i===0){
+    ok=s1ok(m);
+    const lst=(arr,names)=>arr.map(k=>names[k]).join(' + ');
+    st.querySelectorAll('.chip').forEach(c=>{
+      const g=c.dataset.g,k=c.dataset.k,inAns=it.s1[g].includes(k),sel=c.classList.contains('sel');
+      c.querySelector('input').disabled=true;
+      if(sel&&inAns)c.classList.add('right');else if(sel&&!inAns)c.classList.add('wrong');else if(!sel&&inAns)c.classList.add('miss');
+    });
+    html=(ok?'✔ ถูกต้อง':'✘ ยังไม่ตรง — เฉลย')+`<br><b>E₁</b> = ${lst(it.s1.E1,NM)} · <b>W</b> = ${lst(it.s1.W,NW)} · <b>E₂</b> = ${lst(it.s1.E2,NM)}<br>${it.s1.exp}`;
+  }else if(i===1){
+    ok=s2ok(m);const inp=st.querySelector('.inp');inp.classList.add(ok?'right':'wrong');inp.disabled=true;
+    html=(ok?'✔ ถูกต้อง':`✘ เฉลย: <b>${fmtNum(it.s2.a)} ${it.s2.u}</b>`)+`<br>${it.s2.exp}`;
+  }else{
+    ok=s3ok(m);
+    st.querySelectorAll('.opt').forEach(l=>{const k=+l.dataset.k;l.querySelector('input').disabled=true;if(k===it.s3.a)l.classList.add('right');else if(l.classList.contains('sel'))l.classList.add('wrong')});
+    html=(ok?'✔ ถูกต้อง':`✘ เฉลย: <b>${LET[it.s3.a]}. ${it.s3.o[it.s3.a]} ${it.s3.u}</b>`)+`<br>${it.s3.exp}`;
+  }
+  st.querySelector('[data-act]').disabled=true;
+  setFb(`${id}-${i}`,ok,html);
+  const nx=g$(`#st-${id}-${i+1}`);if(nx)nx.classList.remove('locked');
+  updateProgress();
+}
+
+/* ============ การโต้ตอบ ============ */
+function updateProgress(){
+  const done=META.filter(isAnswered).length;
+  g$('#progFill').style.width=(done/META.length*100)+'%';
+  g$('#progTxt').textContent=`ตอบแล้ว ${done} / ${META.length} ข้อ`;
+  PAGES.forEach((pg,pi)=>{
+    const ms=META.filter(m=>m.p===pi),d=ms.filter(isAnswered).length;
+    const t=g$(`.tab[data-p="${pi}"]`);
+    t.querySelector('.cnt').textContent=`${d}/${ms.length} ข้อ`;
+    t.classList.toggle('full',d===ms.length);
+  });
+}
+function show(p){
+  cur=p;
+  document.querySelectorAll('.page').forEach((e,i)=>e.classList.toggle('on',i===p));
+  document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('on',i===p));
+  g$('#prevBtn').style.visibility=p===0?'hidden':'visible';
+  g$('#nextBtn').classList.toggle('hidden',p===PAGES.length-1);
+  g$('#submitBtn').classList.toggle('hidden',p!==PAGES.length-1||submitted);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function exclusive(st,g,k){ /* '0' เลือกเดี่ยว */
+  const S1=S[st];
+  if(k==='0'){S1[g]=['0']}else{S1[g]=S1[g].filter(x=>x!=='0')}
+}
+
+document.addEventListener('change',e=>{
+  const t=e.target;if(submitted||!t.dataset.id)return;
+  const id=t.dataset.id;
+  if(t.classList.contains('msel')){S[id]=t.value;updateProgress();return}
+  if(t.type==='radio'){
+    const lab=t.closest('.opts');lab.querySelectorAll('.opt').forEach(l=>l.classList.remove('sel'));t.closest('.opt').classList.add('sel');
+    if(t.dataset.s==='3'){S[id].s3=+t.value}else S[id]=t.value;
+    updateProgress();return;
+  }
+  if(t.type==='checkbox'){
+    const g=t.dataset.g,k=t.value,s=S[id];
+    if(t.checked){if(!s[g].includes(k))s[g].push(k);if(k==='0')s[g]=['0'];else s[g]=s[g].filter(x=>x!=='0')}
+    else s[g]=s[g].filter(x=>x!==k);
+    const box=t.closest('.chips');
+    box.querySelectorAll('.chip').forEach(c=>{const on=s[g].includes(c.dataset.k);c.classList.toggle('sel',on);c.querySelector('input').checked=on});
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(submitted||!t.classList.contains('inp'))return;
+  const id=t.dataset.id;
+  if(t.dataset.s==='2'){S[id].s2=t.value}else S[id]=t.value;
+  updateProgress();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="chk"]');
+  if(b&&!submitted){const m=META.find(x=>x.id===b.dataset.id);checkStep(m,+b.dataset.st);}
+});
+
+function submitAll(){
+  const un=META.filter(m=>!isAnswered(m)).length;
+  if(un>0&&!confirm(`ยังมี ${un} ข้อที่ยังไม่ได้ตอบ ต้องการส่งใบงานเลยหรือไม่?`))return;
+  META.forEach(m=>{if(m.type==='cons'){/* เก็บคะแนนก่อนเปิดเฉลย */}});
+  /* คำนวณคะแนนก่อนล็อก (cons ที่ยังไม่ได้กดตรวจ ใช้ค่าที่กรอกไว้) */
+  const per=PAGES.map(()=>({sc:0,max:0,full:0}));
+  META.forEach(m=>{const s=score(m);per[m.p].sc+=s;per[m.p].max+=1;if(m.type==='cons'&&s===1)per[m.p].full++});
+  submitted=true;
+  META.forEach(showFeedback);
+  const tot=per.reduce((a,b)=>a+b.sc,0),mx=META.length,pct=tot/mx*100;
+  const r=x=>Math.round(x*10)/10;
+  const msg=pct>=90?'🏆 สุดยอด! เข้าใจเรื่องนี้ดีมาก':pct>=75?'🎉 เก่งมาก! พลาดแค่นิดเดียว':pct>=50?'👍 ทำได้ดี ลองทบทวนข้อที่ผิดอีกครั้ง':'💪 สู้ต่อ! อ่านเฉลยแล้วลองทำใหม่ได้เลย';
+  const el=g$('#result');el.classList.remove('hidden');
+  el.innerHTML=`<div class="big">${r(tot)}<small> / ${mx}</small></div><div class="msg">${msg} (${Math.round(pct)}%)</div>
+<table class="rtab">${PAGES.map((pg,i)=>`<tr><td>${pg.ic} ${pg.tab}${pg.id==='cons'?` <small style="color:#6b7694">(ถูกครบ 3 ขั้น ${per[i].full}/${per[i].max} ข้อ)</small>`:''}</td><td>${r(per[i].sc)} / ${per[i].max}</td></tr>`).join('')}<tr><th>รวมทั้งหมด</th><th>${r(tot)} / ${mx}</th></tr></table>
+<p style="font-size:13.5px;color:#6b7694;margin:0 0 8px">เลื่อนดูเฉลยของแต่ละข้อได้ในทุกหน้า · หน้า “กฎอนุรักษ์” ข้อละ 3 ขั้น นับขั้นละ ⅓ คะแนน</p>
+<button class="btn go" onclick="location.reload()">🔄 ทำใหม่อีกครั้ง</button>`;
+  g$('#submitBtn').classList.add('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============ เริ่มต้น ============ */
+(function init(){
+  g$('#pages').innerHTML=PAGES.map(buildPage).join('');
+  g$('#tabs').innerHTML=PAGES.map((pg,i)=>`<button class="tab" data-p="${i}"><span class="ic">${pg.ic}</span>${pg.tab}<span class="cnt"></span></button>`).join('');
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>show(+t.dataset.p)));
+  g$('#prevBtn').addEventListener('click',()=>show(cur-1));
+  g$('#nextBtn').addEventListener('click',()=>show(cur+1));
+  g$('#submitBtn').addEventListener('click',submitAll);
+  META.forEach(m=>{if(m.type!=='cons')S[m.id]=m.type==='match'||m.type==='mcq'?undefined:''});
+  updateProgress();show(0);
+})();
+</script>
+</body>
+</html>
