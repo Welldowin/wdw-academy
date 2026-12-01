@@ -285,7 +285,7 @@ function figure(f) {
   if (!f) return "";
   const map = {
     line: figLine, right: figRight, square: figSquare, float: figFloat, hang: figHang, electroscope: figElectroscope, pith: figPith,
-    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp
+    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE
   };
   return `<div class="fig-wrap">${map[f.kind](f)}</div>`;
 }
@@ -916,6 +916,107 @@ SIMS.fs = {
       </div>`;
   }
 };
+
+/* ---------- สนามไฟฟ้า ณ จุด P : เลือกชนิด/ขนาดประจุที่ไม่ทราบค่า (sim = "efield") ---------- */
+// พิกัดเป็นเมตร (x ขวา, y ขึ้น) · ประจุเป็น nC · E = k·q/r² = 9·q(nC)/r²(m) N/C
+function fieldAtP(item, st) {
+  const P = item.P || [0, 0];
+  let Ex = 0, Ey = 0;
+  item.charges.forEach((c) => {
+    const q = c.unknown ? (st.s === "+" ? 1 : -1) * st.q : c.q;
+    const dx = P[0] - c.x, dy = P[1] - c.y, r2 = dx * dx + dy * dy, r = Math.sqrt(r2);
+    Ex += (9 * q / r2) * (dx / r);
+    Ey += (9 * q / r2) * (dy / r);
+  });
+  return [Ex, Ey];
+}
+function eSceneSvg(spec, st) {
+  const P = spec.P || [0, 0];
+  const pts = spec.charges.map((c) => [c.x, c.y]).concat([P], spec.outline || []);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
+  const sc = Math.min(400 / spanX, 190 / spanY, 70);
+  const W = 560, H = spanY * sc + 118, ox = (W - spanX * sc) / 2, oy = 58 + spanY * sc;
+  const X = (x) => ox + (x - minX) * sc, Y = (y) => oy - (y - minY) * sc;
+  const fmt = (v) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1));
+  let s = "";
+  if (spec.outline && spec.outline.length > 2) {
+    s += `<polygon points="${spec.outline.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="rgba(108,92,231,.06)" stroke="#a9a3d8" stroke-width="1.6"/>`;
+  }
+  (spec.empty || []).forEach((p) => { s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="12" fill="none" stroke="#b9b3e0" stroke-width="2" stroke-dasharray="4 4"/>`; });
+  if (spec.chain) {
+    // ประจุอยู่แนวเดียวกันด้านเดียวของ P : แสดงระยะเป็นช่วงต่อกัน P→ตัวแรก→ตัวถัดไป (ไม่ให้ป้ายระยะถูกประจุบัง)
+    const order = spec.charges.slice().sort((m, n) => Math.hypot(m.x - P[0], m.y - P[1]) - Math.hypot(n.x - P[0], n.y - P[1]));
+    let prev = P;
+    order.forEach((c) => {
+      s += `<line class="thin" x1="${X(prev[0])}" y1="${Y(prev[1])}" x2="${X(c.x)}" y2="${Y(c.y)}"/>`;
+      s += `<text x="${(X(prev[0]) + X(c.x)) / 2}" y="${(Y(prev[1]) + Y(c.y)) / 2 - 11}" text-anchor="middle" font-size="14" style="fill:#e08600">${fmt(Math.hypot(c.x - prev[0], c.y - prev[1]))} m</text>`;
+      prev = [c.x, c.y];
+    });
+  }
+  spec.charges.forEach((c) => {
+    if (spec.chain) return;
+    const d = Math.hypot(c.x - P[0], c.y - P[1]);
+    s += `<line class="thin" x1="${X(P[0])}" y1="${Y(P[1])}" x2="${X(c.x)}" y2="${Y(c.y)}"/>`;
+    const mx = (X(P[0]) + X(c.x)) / 2, my = (Y(P[1]) + Y(c.y)) / 2;
+    const horiz = c.y === P[1], vert = c.x === P[0];
+    const tx = horiz ? mx : vert ? mx + 24 : mx, ty = horiz ? my - 11 : vert ? my + 5 : my - 8;
+    s += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="14" style="fill:#e08600">${fmt(d)} m</text>`;
+  });
+  spec.charges.forEach((c) => {
+    const sgn = c.unknown ? (st ? st.s : "?") : c.q > 0 ? "+" : "-";
+    const txt = c.unknown ? (st ? `${st.s === "+" ? "+" : "−"}${st.q} nC` : "? nC") : `${c.q > 0 ? "+" : "−"}${Math.abs(c.q)} nC`;
+    s += dot(X(c.x), Y(c.y), sgn, 17, !!c.unknown);
+    s += `<text x="${X(c.x)}" y="${Y(c.y) - 28}" text-anchor="middle" font-size="15" font-weight="600">${esc(c.name || "")}</text>`;
+    s += `<text x="${X(c.x)}" y="${Y(c.y) + 38}" text-anchor="middle" font-size="14" ${c.unknown ? 'style="fill:#e08600;font-weight:700"' : ""}>${txt}</text>`;
+  });
+  s += `<circle cx="${X(P[0])}" cy="${Y(P[1])}" r="7" fill="#2d2a55" stroke="#fff" stroke-width="1.5"/>`;
+  s += `<text x="${X(P[0])}" y="${Y(P[1]) - 14}" text-anchor="middle" font-size="16" font-weight="700">P${spec.pNote ? " " + esc(spec.pNote) : ""}</text>`;
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+}
+function figEScene(f) { return eSceneSvg(f, null); }
+SIMS.efield = {
+  defaults: () => ({ s: "+", q: 1, done: false, ok: null }),
+  ok(item, st) {
+    const [Ex, Ey] = fieldAtP(item, st), t = item.target;
+    return Math.hypot(Ex - t[0], Ey - t[1]) < 1e-6;
+  },
+  failText: "ประจุที่เลือกยังไม่ทำให้สนามไฟฟ้าที่จุด P ตรงตามเป้าหมาย",
+  submitNote: "ส่งแล้วแก้ไม่ได้ · ระบบจะไม่บอกว่าถูกก่อนส่ง",
+  act(st, btn) {
+    if (btn.dataset.act === "sign") st.s = btn.dataset.val;
+    if (btn.dataset.act === "q") st.q = Number(btn.dataset.val);
+  },
+  panel(item, st, ro) {
+    const unk = item.charges.find((c) => c.unknown);
+    return `
+    <div class="mission-goal"><span class="goal-chip atom">🎯 สนามที่จุด P</span><span class="goal-text">${esc(item.goalText)}</span></div>
+    <p class="mission-hint">${esc(item.hint)}</p>
+    <div class="sim-box">${eSceneSvg(item, st)}</div>
+    <div class="ctrl-grid" style="grid-template-columns:1fr 2fr">
+      <div class="ctrl"><h4>ชนิดของประจุ ${esc(unk.name)}</h4>${signRow("1", st.s, ro)}</div>
+      <div class="ctrl"><h4>ขนาดของประจุ ${esc(unk.name)}</h4>${chipRow("q", "1", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], st.q, ro, (v) => `${v} nC`)}</div>
+    </div>`;
+  }
+};
+
+/* ---------- ลูกพิธผูกเชือกแขวนเพดาน เอียงในสนามไฟฟ้า ---------- */
+function figPendE(f) {
+  const ang = (f.angle * Math.PI) / 180, L = 150, px = 190, py = 34;
+  const bx = px + L * Math.sin(ang), by = py + L * Math.cos(ang);
+  let s = `<line class="solid" x1="90" y1="${py}" x2="330" y2="${py}" stroke-width="4"/>`;
+  for (let x = 98; x <= 322; x += 16) s += `<line class="dim" x1="${x}" y1="${py}" x2="${x - 9}" y2="${py - 10}"/>`;
+  s += `<line class="thin" x1="${px}" y1="${py}" x2="${px}" y2="${py + L + 22}"/>`;
+  s += `<line class="solid" x1="${px}" y1="${py}" x2="${bx}" y2="${by}"/>`;
+  s += `<path class="dim" d="M${px} ${py + 56} A56 56 0 0 0 ${px + 56 * Math.sin(ang)} ${py + 56 * Math.cos(ang)}"/>`;
+  s += `<text x="${px + 8}" y="${py + 76}" font-size="15" font-weight="700" style="fill:#e08600">${esc(f.angleLabel || f.angle + "°")}</text>`;
+  s += dot(bx, by, "+", 17);
+  s += `<text x="${bx + 28}" y="${by + 5}" font-size="14">m = ${esc(f.mass)}</text>`;
+  [60, 110, 160].forEach((y) => { s += arrowLine(352, y + 10, 424, y + 10); });
+  s += `<text x="392" y="48" text-anchor="middle" font-size="15" font-weight="700" style="fill:#e08600">E = ${esc(f.E)}</text>`;
+  return svgWrap(460, 220, s);
+}
 
 /* ---------- รูปประกอบเพิ่มเติม ---------- */
 function figElectro(f) {
