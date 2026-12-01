@@ -180,7 +180,7 @@ function openQuest(day) {
     let lastSec = null;
     d.questions.forEach((q, i) => {
       if (q.section && q.section !== lastSec) { h += `<h3 class="sec">${fmt(q.section)}</h3>`; lastSec = q.section; }
-      h += `<div class="q"><p>${i + 1}. ${fmt(q.q)}</p>`;
+      h += `<div class="q"><span class="qno">ข้อ ${i + 1}</span><p>${fmt(q.q)}</p>`;
       q.choices.forEach((ch, k) => {
         let cls = "choice";
         if (graded) { if (k === q.answer) cls += " right"; else if (picks[i] === k) cls += " wrong"; }
@@ -192,7 +192,7 @@ function openQuest(day) {
     });
     if (!graded) {
       const n = picks.filter((p) => p !== -1).length;
-      h += `<p class="muted">ตอบแล้ว ${n} / ${picks.length} ข้อ</p><button class="btn" id="submitBtn" ${n < picks.length ? "disabled" : ""}>ส่งคำตอบ</button>`;
+      h += `<div class="submitbar"><span class="muted">ตอบแล้ว ${n} / ${picks.length} ข้อ</span><button class="btn" id="submitBtn" ${n < picks.length ? "disabled" : ""}>ส่งคำตอบ</button></div>`;
     }
     box.innerHTML = h;
     box.querySelectorAll(".choice").forEach((b) => {
