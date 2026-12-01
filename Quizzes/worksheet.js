@@ -285,7 +285,7 @@ function figure(f) {
   if (!f) return "";
   const map = {
     line: figLine, right: figRight, square: figSquare, float: figFloat, hang: figHang, electroscope: figElectroscope, pith: figPith,
-    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE
+    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv
   };
   return `<div class="fig-wrap">${map[f.kind](f)}</div>`;
 }
@@ -597,7 +597,7 @@ TYPES.redoxid = {
 
 /* ---------- (ค) ดุลสมการรีดอกซ์ทีละขั้น (5 ขั้น แต่ละขั้นคนละสี) ---------- */
 const lcm2 = (x, y) => { const g = (p, q) => (q ? g(q, p % q) : p); return (x / g(x, y)) * y; };
-const RX_KIND = { normal: "แบบธรรมดา", left: "แบบตามฝั่งซ้าย", adjust: "แบบปรับเปลี่ยน", leftadjust: "แบบตามฝั่งซ้าย + ปรับเปลี่ยน", auto: "แบบออโต้รีดอกซ์" };
+const RX_KIND = { normal: "แบบธรรมดา", left: "แบบตามฝั่งซ้าย", adjust: "แบบปรับเปลี่ยน", leftadjust: "แบบตามฝั่งซ้าย + ปรับเปลี่ยน", auto: "แบบออโต้รีดอกซ์", revauto: "แบบออโต้รีดอกซ์ย้อนกลับ" };
 const RX_COL = ["#2f80ff", "#0aa5b5", "#ff8a1f"];
 const rxCache = {};
 function rxModel(it) {
@@ -663,8 +663,8 @@ TYPES.balance = {
     const lbls = M.links.map((l, k) => `<div class="rx-lbl" data-link="${k}" style="--lc:${RX_COL[k % RX_COL.length]}">
       <span class="rx-fixw">${rxSelect(`e.${k}.d`, getPath(a, `e.${k}.d`), [["give", "จ่าย"], ["take", "รับ"]], l.dir, ro, rev, "s2")}${rev && getPath(a, `e.${k}.d`) !== l.dir ? `<span class="rx-fix2"><i>✘</i> ✔ ${l.dir === "give" ? "จ่าย" : "รับ"}</span>` : ""}</span>
       ${mk("s2", `e.${k}.n`, l.e)}<span>e⁻</span><span class="rx-x">×</span>${mk("s4", "m." + k, l.m)}</div>`).join("");
-    const pairs = JSON.stringify(M.links.map((l) => [l.a, l.b]));
-    const unit = it.kind === "auto" ? "ต่อ 1 สูตรของผลิตภัณฑ์ที่โยงเส้น" : (it.kind === "left" || it.kind === "leftadjust") ? "ต่อ 1 สูตรของสารตั้งต้น (ถ้ามีเลขห้อย ให้คูณเลขห้อย)" : "ต่อ 1 สูตรของสารตั้งต้น";
+    const pairs = JSON.stringify(M.links.map((l) => [l.a, l.b])), upL = it.up || [];
+    const unit = it.kind === "auto" ? "ต่อ 1 สูตรของผลิตภัณฑ์ที่โยงเส้น" : it.kind === "revauto" ? "ต่อ 1 สูตรของสารตั้งต้นที่โยงเส้น" : (it.kind === "left" || it.kind === "leftadjust") ? "ต่อ 1 สูตรของสารตั้งต้น (ถ้ามีเลขห้อย ให้คูณเลขห้อย)" : "ต่อ 1 สูตรของสารตั้งต้น";
     const adj = M.s5.some((i) => M.temp[i] !== undefined) ? " · สารที่ต้องแก้เลขภายหลังจะมีช่องชมพูต่อท้ายลูกศร →" : "";
     const first = ITEMS.find((x) => x.type === "balance") === it;
     const steps = ro ? "" : `<details class="rx-steps" ${first ? "open" : ""}><summary>📋 ขั้นตอนทั้ง 5 ขั้น (แตะเพื่อ${first ? "ซ่อน" : "ดู"})</summary><ol class="rx-ol">
@@ -674,10 +674,111 @@ TYPES.balance = {
       <li><b class="s4">④</b> หาตัวเลขที่ <b>คูณ</b> e⁻ ให้เท่า ค.ร.น. (ช่องเขียวบนเส้น) แล้วนำไปใส่เป็นเลขดุลของสารที่โยงเส้น (ช่องเขียวหน้าสาร)</li>
       <li><b class="s5">⑤</b> ดุล <b>สารที่เหลือ</b> ให้อะตอมเท่ากัน (ช่องชมพู)${adj}</li></ol></details>`;
     return `<p class="q-text"><span class="rx-kind">ดุลสมการ · ${RX_KIND[it.kind]}</span> ดุลสมการรีดอกซ์ต่อไปนี้ทีละขั้น (เลข 1 ก็ต้องใส่)</p>${steps}
-      <div class="rx-scroll"><div class="rx-eq ${rev ? "chk" : ""}" style="--nl:${M.links.length}" data-pairs='${pairs}'>${eq}<svg class="rx-svg"></svg>${lbls}</div></div>
+      <div class="rx-scroll"><div class="rx-eq ${rev ? "chk" : ""} ${upL.length ? "twolane" : ""}" style="--nl:${M.links.length - upL.length}" data-pairs='${pairs}' data-up='${JSON.stringify(upL)}'>${eq}<svg class="rx-svg"></svg>${lbls}</div></div>
       <div class="rx-lcm"><b class="s3">③</b> จำนวน e⁻ ที่ถ่ายโอนในปฏิกิริยานี้ (ค.ร.น.) = ${mk("s3", "lcm", M.L)}</div>`;
   }
 };
+
+/* ---------- (ง) ดุลครึ่งปฏิกิริยา / เซลล์กัลวานิก : เติมคำจากตัวเลือกทีละขั้น (type = "steps") ---------- */
+// แต่ละข้อมี stages[] · แต่ละขั้นมีบรรทัด L[] รูปแบบ "แท็ก::ข้อความ" เช่น  "ox::Fe^2+ -> Fe^3+ + [*e^-|2e^-|3e^-]"
+// ช่อง [..] = ตัวเลือกคั่นด้วย | (ตัวที่ขึ้นต้นด้วย * คือคำตอบ) · ตอบครบแล้วกด "ตรวจขั้นนี้" ระบบเฉลยขั้นนั้นแล้วเปิดขั้นถัดไป
+const SL_TAGS = {
+  ox: '<span class="rd-tag">🔶 ออกซิเดชัน · จ่าย e⁻</span>',
+  red: '<span class="rd-tag">🔷 รีดักชัน · รับ e⁻</span>',
+  net: '<span class="rd-tag">⚡ สมการรวม</span>',
+  L: '<span class="rd-tag">⬅️ ครึ่งเซลล์ซ้าย</span>',
+  R: '<span class="rd-tag">➡️ ครึ่งเซลล์ขวา</span>',
+  W: '<span class="rd-tag">🔌 วงจรภายนอก</span>',
+  B: '<span class="rd-tag">🧂 สะพานเกลือ KNO₃</span>',
+  V: '<span class="rd-tag">🔋 ค่าเซลล์</span>',
+  "": ""
+};
+const slCache = {};
+function parseSL(t) {
+  if (slCache[t]) return slCache[t];
+  const parts = [], blanks = [], re = /\[([^\]]+)\]/g;
+  let last = 0, m;
+  while ((m = re.exec(t))) {
+    parts.push(t.slice(last, m.index));
+    const raw = m[1].split("|").map((s) => s.trim());
+    blanks.push({ options: raw.map((o) => (o[0] === "*" ? o.slice(1) : o)), answer: raw.find((o) => o[0] === "*").slice(1) });
+    last = m.index + m[0].length;
+  }
+  parts.push(t.slice(last));
+  return (slCache[t] = { parts, blanks });
+}
+const slSplit = (raw) => { const i = raw.indexOf("::"); return { tag: raw.slice(0, i), t: raw.slice(i + 2) }; };
+const slEh = (s) => esc(chemU(s)).replace(/(\d*)e⁻/g, '<b class="rd-e">$1e⁻</b>');
+const slKey = (k, li, bi) => `s${k}.${li}_${bi}`;
+function slStageOk(it, k, a) {
+  return !!a && it.stages[k].L.every((raw, li) => parseSL(slSplit(raw).t).blanks.every((b, bi) => getPath(a, slKey(k, li, bi)) === b.answer));
+}
+function slStageReady(it, k, a) {
+  return !!a && it.stages[k].L.every((raw, li) => parseSL(slSplit(raw).t).blanks.every((b, bi) => !!getPath(a, slKey(k, li, bi))));
+}
+TYPES.steps = {
+  change: rxChange,
+  answered: (it, a) => !!a && (a._chk || 0) >= it.stages.length,
+  grade(it, a) {
+    if (!a) return 0;
+    return it.stages.filter((_, k) => slStageOk(it, k, a)).length / it.stages.length;
+  },
+  render(it, ctx) {
+    const a = answers[it.id] || {}, chk = a._chk || 0, ro = ctx.readOnly;
+    const given = it.given && it.given.length ? `<ul class="st-given">${it.given.map((g) => `<li>${slEh(g)}</li>`).join("")}</ul>` : "";
+    const stages = it.stages.map((S, k) => {
+      if (!ro && k > chk) return "";
+      const lock = ro || k < chk, rev = (ro && ctx.reveal) || k < chk;
+      let anyBad = false;
+      const lines = S.L.map((raw, li) => {
+        const { tag, t } = slSplit(raw), P = parseSL(t);
+        let bad = false;
+        const h = P.parts.map((p, i) => {
+          let s = slEh(p);
+          if (i < P.blanks.length) {
+            const b = P.blanks[i], path = slKey(k, li, i), v = getPath(a, path);
+            if (rev && v !== b.answer) bad = true;
+            s += rxSelect(path, v, b.options, b.answer, lock, rev, "blank");
+          }
+          return s;
+        }).join("");
+        if (bad) anyBad = true;
+        const fixed = P.parts.map((p, i) => slEh(p) + (i < P.blanks.length ? `<b>${esc(chemU(P.blanks[i].answer))}</b>` : "")).join("");
+        return `<div class="rd-half st-line ${tag}">${SL_TAGS[tag] || ""}<div class="rd-eq">${h}</div>${bad ? `<div class="rd-fix">✔ ที่ถูกต้อง: ${fixed}</div>` : ""}</div>`;
+      }).join("");
+      const why = rev && anyBad && S.ex ? `<p class="rd-note st-why">💡 ${esc(S.ex)}</p>` : "";
+      return `<div class="st-stage ${!ro && k === chk ? "cur" : ""}"><div class="st-h"><span class="st-no">ขั้นที่ ${k + 1}/${it.stages.length}</span>${esc(S.t)}</div>${lines}${why}</div>`;
+    }).join("");
+    const lead = !ro && chk < it.stages.length ? '<p class="mission-hint">เลือกคำตอบให้ครบทุกช่องของขั้นปัจจุบัน แล้วกด <b>ตรวจขั้นนี้</b> — ระบบจะเฉลยขั้นนั้นแล้วเปิดขั้นถัดไป (ตรวจแล้วแก้ไม่ได้)</p>' : "";
+    return `<p class="q-text">${slEh(it.prompt)}</p>${given}${figure(it.figure)}${lead}${stages}`;
+  }
+};
+
+/* ---------- รูปเซลล์กัลวานิก : บีกเกอร์ 2 ใบ + สะพานเกลือ + โวลต์มิเตอร์ (ขั้ว + อยู่ด้านขวา) ---------- */
+function figGalv(f) {
+  const side = (x, h, mirror) => {
+    const cx = x + 65, ex = mirror ? cx + 26 : cx - 40, tx = mirror ? cx - 12 : cx + 12;
+    return `<rect x="${x}" y="150" width="130" height="118" rx="8" fill="none" stroke="#5b52a8" stroke-width="2.4"/>
+      <rect x="${x + 2}" y="176" width="126" height="90" rx="6" fill="#d9ecff"/>
+      <rect x="${ex}" y="104" width="14" height="140" rx="2" fill="#b9bccb" stroke="#6f72a0" stroke-width="1.6"/>
+      <text x="${ex + 7}" y="96" text-anchor="middle" font-size="16" font-weight="700">${esc(h.metal)}</text>
+      <text x="${tx}" y="236" text-anchor="middle" font-size="14">${cu(h.ion)}</text>
+      <text x="${tx}" y="253" text-anchor="middle" font-size="12" style="fill:#6f68b0">(1 M)</text>`;
+  };
+  let s = side(30, f.left, false) + side(360, f.right, true);
+  s += `<path d="M135 196 V138 H385 V196" fill="none" stroke="#d9a400" stroke-width="18" stroke-linejoin="round"/><path d="M135 196 V138 H385 V196" fill="none" stroke="#fff2c4" stroke-width="12" stroke-linejoin="round"/>`;
+  s += `<text x="260" y="170" text-anchor="middle" font-size="13" style="fill:#9a6b00">สะพานเกลือ (KNO₃)</text>`;
+  s += `<path d="M64 104 V62 H226" class="solid" fill="none"/><path d="M458 104 V62 H334" class="solid" fill="none"/>`;
+  s += `<circle cx="280" cy="62" r="52" fill="#fff" stroke="#5b52a8" stroke-width="2.4"/>`;
+  s += `<path d="M244 46 A44 44 0 0 1 316 46" fill="none" stroke="#a9a3d8" stroke-width="2"/>`;
+  [[-36, 40], [-18, 28], [0, 22], [18, 28], [36, 40]].forEach(([dx, y]) => { s += `<line x1="${280 + dx * 0.9}" y1="${y + 8}" x2="${280 + dx * 0.9}" y2="${y + 14}" stroke="#5b52a8" stroke-width="1.6"/>`; });
+  s += `<line x1="280" y1="76" x2="280" y2="36" stroke="#e0425e" stroke-width="2.6" stroke-linecap="round"/><circle cx="280" cy="76" r="4" fill="#2d2a55"/>`;
+  s += `<text x="280" y="96" text-anchor="middle" font-size="15" font-weight="700">V</text>`;
+  s += `<text x="252" y="30" text-anchor="middle" font-size="16" font-weight="700" style="fill:#4da3ff">−</text><text x="308" y="30" text-anchor="middle" font-size="16" font-weight="700" style="fill:#ff5d73">+</text>`;
+  s += `<circle cx="228" cy="62" r="5" fill="#4da3ff"/><circle cx="332" cy="62" r="5" fill="#ff5d73"/>`;
+  s += `<text x="95" y="290" text-anchor="middle" font-size="14">ครึ่งเซลล์ซ้าย</text><text x="425" y="290" text-anchor="middle" font-size="14">ครึ่งเซลล์ขวา</text>`;
+  return `<svg class="fig" viewBox="0 0 520 300" role="img">${s}</svg>`;
+}
 
 // วาดเส้นโยง + วางป้าย จ่าย/รับ ตามตำแหน่งจริงของสาร (ต้องเรียกเมื่อหน้านั้นแสดงอยู่)
 function layoutRx() {
@@ -687,23 +788,31 @@ function layoutRx() {
     const pos = {};
     eq.querySelectorAll(".rx-sp").forEach((s) => {
       const c = s.querySelector(".rx-chip").getBoundingClientRect();
-      pos[s.dataset.sp] = { x: c.left - R.left + c.width / 2, y: c.bottom - R.top };
+      const ox = s.querySelector(".rx-ox"), tp = (ox || s.querySelector(".rx-chip")).getBoundingClientRect().top - R.top;
+      pos[s.dataset.sp] = { x: c.left - R.left + c.width / 2, y: c.bottom - R.top, top: tp };
     });
-    const pairs = JSON.parse(eq.dataset.pairs), base = Math.max(...Object.values(pos).map((p) => p.y));
+    const pairs = JSON.parse(eq.dataset.pairs), up = JSON.parse(eq.dataset.up || "[]"), base = Math.max(...Object.values(pos).map((p) => p.y));
+    const topY = Math.min(...Object.values(pos).map((p) => p.top));
     const svg = eq.querySelector(".rx-svg");
     svg.setAttribute("viewBox", `0 0 ${R.width} ${R.height}`);
-    let body = "";
+    let body = "", dn = 0;
     pairs.forEach(([a, b], k) => {
-      const pa = pos[a], pb = pos[b], y = base + 24 + k * 64, col = RX_COL[k % RX_COL.length];
-      body += `<path d="M${pa.x},${pa.y + 3} V${y} H${pb.x} V${pb.y + 8}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-      body += `<path d="M${pb.x - 6},${pb.y + 9} L${pb.x},${pb.y + 2} L${pb.x + 6},${pb.y + 9}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const pa = pos[a], pb = pos[b], isUp = up.includes(k), col = RX_COL[k % RX_COL.length];
+      const y = isUp ? topY - 28 : base + 24 + dn++ * 64;
+      if (isUp) { // เส้นด้านบน : ขึ้นจากด้านบนของสารตั้งต้น วิ่งข้าม แล้วลงหาผลิตภัณฑ์ (หัวลูกศรชี้ลง)
+        body += `<path d="M${pa.x},${pa.top - 3} V${y} H${pb.x} V${pb.top - 8}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+        body += `<path d="M${pb.x - 6},${pb.top - 9} L${pb.x},${pb.top - 2} L${pb.x + 6},${pb.top - 9}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else {
+        body += `<path d="M${pa.x},${pa.y + 3} V${y} H${pb.x} V${pb.y + 8}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+        body += `<path d="M${pb.x - 6},${pb.y + 9} L${pb.x},${pb.y + 2} L${pb.x + 6},${pb.y + 9}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
       const lb = eq.querySelector(`.rx-lbl[data-link="${k}"]`), w = lb.offsetWidth;
       const span = Math.abs(pb.x - pa.x);
       if (span >= w + 24) { // เส้นยาวพอ → วางป้ายกลางเส้น
         lb.style.top = y + "px";
         lb.style.left = Math.max(0, Math.min(R.width - w, (pa.x + pb.x) / 2 - w / 2)) + "px";
-      } else { // เส้นสั้น → วางป้ายใต้เส้น ไม่ให้บังหัวลูกศร
-        lb.style.top = y + 22 + "px";
+      } else { // เส้นสั้น → วางป้ายถัดจากเส้น ไม่ให้บังหัวลูกศร
+        lb.style.top = (isUp ? y - 22 : y + 22) + "px";
         lb.style.left = Math.max(0, Math.min(R.width - w, Math.min(pa.x, pb.x) + 10)) + "px";
       }
     });
@@ -1109,6 +1218,7 @@ function reviewBadge(item, ctx) {
 
 /* ---- ตรวจรายข้อ (เคมี): oxsum/balance 1 ขั้น · redoxid 2 ขั้น ---- */
 const CHEM = { oxsum: 1, balance: 1, redoxid: 2 };
+const chemFin = (it) => (it.type === "steps" ? it.stages.length : CHEM[it.type]);
 const stageOf = (item) => (answers[item.id] && answers[item.id]._chk) || 0;
 function balancedEq(it) {
   const sides = it.eq.split("->").map((x) => x.split(" + ").map((f) => f.trim()));
@@ -1118,7 +1228,7 @@ function balancedEq(it) {
   return chemU(L + " -> " + R);
 }
 function chemFooter(item, ctx) {
-  const fin = CHEM[item.type];
+  const fin = chemFin(item);
   if (!fin) return "";
   const st = stageOf(item);
   if (st >= fin) {
@@ -1131,7 +1241,7 @@ function chemFooter(item, ctx) {
     return badge + ex;
   }
   if (ctx.readOnly) return "";
-  const label = item.type === "redoxid" ? (st === 0 ? "✅ ส่งภารกิจขั้นแรก (ครึ่งปฏิกิริยา)" : "✅ ส่งภารกิจขั้นที่สอง (ศัพท์รีดอกซ์)") : "✅ ส่งภารกิจข้อนี้ (ตรวจ + ดูเฉลย)";
+  const label = item.type === "steps" ? `✅ ตรวจขั้นที่ ${st + 1}/${fin}` : item.type === "redoxid" ? (st === 0 ? "✅ ส่งภารกิจขั้นแรก (ครึ่งปฏิกิริยา)" : "✅ ส่งภารกิจขั้นที่สอง (ศัพท์รีดอกซ์)") : "✅ ส่งภารกิจข้อนี้ (ตรวจ + ดูเฉลย)";
   return `<div class="rx-chk-row"><button type="button" class="btn go rx-chk" data-act="chk">${label}</button><span class="rx-chk-hint">ส่งแล้วแก้ไม่ได้</span></div>`;
 }
 const chemBody = (item, no, ctx) => qHead(item, no) + TYPES[item.type].render(item, ctx) + chemFooter(item, ctx);
@@ -1172,7 +1282,7 @@ function buildItem(item, no, ctx) {
   } else if (item.type === "mission") {
     return `<div class="q-card" data-id="${item.id}"><div data-mission="${item.id}">${qHead(item, no)}${missionBody(item, ctx)}</div>${ctx.readOnly ? explainBox(item, ctx) : ""}</div>`;
   } else if (TYPES[item.type]) {
-    const done = CHEM[item.type] && stageOf(item) >= CHEM[item.type];
+    const done = chemFin(item) && stageOf(item) >= chemFin(item);
     return `<div class="q-card" data-id="${item.id}"><div data-body>${chemBody(item, no, ctx)}</div>${done ? "" : reviewBadge(item, ctx) + explainBox(item, ctx)}</div>`;
   }
   return `<div class="q-card" data-id="${item.id}">${qHead(item, no)}${body}${reviewBadge(item, ctx)}${explainBox(item, ctx)}</div>`;
@@ -1271,9 +1381,9 @@ function handlePagesClick(e) {
     refreshMission(item.id);
     card.classList.remove("missing");
     onAnswerChange();
-  } else if (act === "chk" && CHEM[item.type]) {
+  } else if (act === "chk" && chemFin(item)) {
     const a = answers[item.id] || {}, st = stageOf(item);
-    const ready = item.type === "redoxid" ? (st === 0 ? !!(a.xb && a.rb) : item.ask.every((k) => a[k])) : TYPES[item.type].answered(item, a);
+    const ready = item.type === "steps" ? slStageReady(item, st, a) : item.type === "redoxid" ? (st === 0 ? !!(a.xb && a.rb) : item.ask.every((k) => a[k])) : TYPES[item.type].answered(item, a);
     if (!ready) { card.classList.add("missing"); alert("ยังตอบไม่ครบ กรอก/เลือกให้ครบทุกช่องก่อนส่งภารกิจนะ"); return; }
     setPath(item.id, "_chk", st + 1);
     card.classList.remove("missing");
