@@ -1,0 +1,44 @@
+rules_version = '2';
+// Daily Quest — ความคืบหน้าของนักเรียนแต่ละคนอยู่ที่ dailyQuest/{uid}
+//   done    = จำนวนวันที่ทำเสร็จแล้ว (0..30)
+//   lastYmd = วันที่ทำล่าสุด ตามเวลาไทย เป็นเลข yyyymmdd (เช่น 20261203)
+//   days    = { "1": 20261203, "2": 20261204, ... }
+// กติกาบังคับที่ "เซิร์ฟเวอร์" (แก้เวลาเครื่องก็โกงไม่ได้):
+//   - ทำได้วันละ 1 วันเควสต์เท่านั้น (lastYmd ใหม่ต้องเป็นวันนี้ และเก่าต้องก่อนวันนี้)
+//   - ต้องไล่ตามลำดับ done+1 ห้ามข้าม
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // วันที่ตามเวลาไทย (UTC+7) เป็น yyyymmdd
+    function ymd(t) {
+      let x = t + duration.value(7, 'h');
+      return x.year() * 10000 + x.month() * 100 + x.day();
+    }
+
+    match /dailyQuest/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['done', 'lastYmd', 'days', 'updatedAt', 'name'])
+        && request.resource.data.done == 1
+        && request.resource.data.lastYmd == ymd(request.time)
+        && request.resource.data.days == { '1': ymd(request.time) }
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['done', 'lastYmd', 'days', 'updatedAt', 'name'])
+        && request.resource.data.done == resource.data.done + 1
+        && request.resource.data.done <= 30
+        && resource.data.lastYmd < ymd(request.time)
+        && request.resource.data.lastYmd == ymd(request.time)
+        && request.resource.data.days.diff(resource.data.days).addedKeys()
+             == [string(request.resource.data.done)].toSet()
+        && request.resource.data.days.diff(resource.data.days).affectedKeys()
+             == [string(request.resource.data.done)].toSet()
+        && request.resource.data.days[string(request.resource.data.done)] == ymd(request.time)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+  }
+}

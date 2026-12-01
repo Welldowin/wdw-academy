@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Quest 30 วัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./quest.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <p class="eyebrow">Well-Do-Win Academy</p>
+      <h1 id="title">Daily Quest 30 วัน</h1>
+      <p class="sub">ทำเควสต์ให้เสร็จภายในวัน • วันละ 1 ด่าน • ข้ามไม่ได้</p>
+    </header>
+
+    <div id="loading" class="card">กำลังโหลด...</div>
+    <div id="error" class="card error hidden"></div>
+
+    <main id="app" class="hidden">
+      <section class="card status" id="status"></section>
+
+      <section class="card">
+        <div class="progress-head">
+          <span id="progressText"></span>
+          <span id="clockText" class="muted"></span>
+        </div>
+        <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+        <div id="grid" class="grid"></div>
+        <p class="legend muted">
+          <span class="dot done"></span> ผ่านแล้ว
+          <span class="dot open"></span> ทำได้ตอนนี้
+          <span class="dot locked"></span> ล็อก
+          <span class="dot soon"></span> เร็วๆ นี้
+        </p>
+      </section>
+
+      <section id="quest" class="card hidden"></section>
+    </main>
+  </div>
+
+  <script src="./data.js"></script>
+  <script type="module" src="./quest.js"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+// สร้าง DailyQuest/data.js (โปรเจกต์ "ทบทวนพื้นฐานคณิตศาสตร์" Day 1–7)
+// รัน:  node DailyQuest/tools/gen-data.js
+// เฉลยทุกข้อคำนวณจากโค้ด (เลขเต็ม/เศษส่วนแท้) ไม่ได้พิมพ์มือ — สุ่มแบบ seed คงที่ รันซ้ำได้ผลเดิม
+const fs = require("fs");
+const path = require("path");
+
+// ---------- ตัวช่วยพื้นฐาน ----------
+let _s = 1;
+const seed = (n) => { _s = n >>> 0; };
+const rand = () => { _s += 0x6D2B79F5; let t = _s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
+const pick = (a) => a[ri(0, a.length - 1)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+const lcm = (a, b) => (a / gcd(a, b)) * b;
+const ns = (v) => (Number.isInteger(v) ? String(v) : String(+v.toFixed(2)));
+const M = (n) => (n < 0 ? "−" + -n : "" + n);
+
+// เศษส่วน
+const F = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const fadd = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d);
+const fsub = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d);
+const fmul = (a, b) => F(a.n * b.n, a.d * b.d);
+const fdiv = (a, b) => (b.n === 0 ? null : F(a.n * b.d, a.d * b.n));
+const fneg = (a) => F(-a.n, a.d);
+const fstr = (a) => { const s = a.n < 0 ? "−" : ""; const n = Math.abs(a.n); return a.d === 1 ? s + n : `${s}${n}/${a.d}`; };
+
+// ทศนิยมจากจำนวนเต็มสเกล
+const dec = (v, s) => {
+  const neg = v < 0; let str = String(Math.abs(v)).padStart(s + 1, "0");
+  if (s > 0) { str = str.slice(0, -s) + "." + str.slice(-s); str = str.replace(/0+$/, "").replace(/\.$/, ""); }
+  return (neg ? "−" : "") + str;
+};
+
+// ---------- ตัวสร้างข้อสอบ ----------
+const seen = new Set();
+function build(q, correct, cands, why, section) {
+  if (seen.has(q)) return null;
+  const ch = [correct];
+  for (const c of cands) { if (c != null && !ch.includes(c)) ch.push(c); if (ch.length === 4) break; }
+  if (ch.length < 4) throw new Error("ตัวเลือกไม่พอ: " + q + " " + JSON.stringify(ch));
+  seen.add(q);
+  const order = shuffle(ch);
+  const o = { q, choices: order, answer: order.indexOf(correct), why };
+  if (section) o.section = section;
+  return o;
+}
+function take(fn, n, section) {
+  const out = []; let guard = 0;
+  while (out.length < n) {
+    if (++guard > 5000) throw new Error("สร้างไม่ครบ: " + fn.name);
+    const x = fn(); if (x) { if (section) x.section = section; out.push(x); }
+  }
+  return out;
+}
+
+// ============ DAY 1: ทศนิยม ============
+function mult() {
+  const sa = ri(1, 2), sb = ri(1, 2), A = ri(12, 480), B = ri(3, 95);
+  if (A % 10 === 0 || B % 10 === 0) return null;
+  const P = A * B, s = sa + sb, ans = dec(P, s);
+  return build(`${dec(A, sa)} × ${dec(B, sb)}`, ans,
+    [dec(P, s - 1), dec(P, s + 1), dec(P + 10, s), dec(P - 10, s), dec(P, Math.max(sa, sb))],
+    `${dec(A, sa)} × ${dec(B, sb)} = ${ans} (คูณเหมือนจำนวนเต็ม แล้วนับตำแหน่งทศนิยมรวม ${s} ตำแหน่ง)`);
+}
+function divd() {
+  const sq = ri(1, 2), sd = ri(1, 2), Q = ri(12, 990), D = ri(2, 95);
+  if (Q % 10 === 0 || D % 10 === 0) return null;
+  const N = Q * D, ans = dec(Q, sq);
+  return build(`${dec(N, sq + sd)} ÷ ${dec(D, sd)}`, ans,
+    [dec(Q, sq - 1), dec(Q, sq + 1), dec(Q + 10, sq), dec(Q - 10, sq), dec(Q + 1, sq)],
+    `${dec(N, sq + sd)} ÷ ${dec(D, sd)} = ${ans} (เลื่อนจุดทศนิยมของตัวตั้งและตัวหารให้ตัวหารเป็นจำนวนเต็มก่อน)`);
+}
+
+// ============ DAY 2: จำนวนติดลบ / เศษส่วน ============
+function negAddSub(forceDec) {
+  const isDec = forceDec === undefined ? rand() < 0.3 : forceDec, s = isDec ? 1 : 0, nT = ri(3, 4);
+  const lo = isDec ? 11 : 2, hi = isDec ? 99 : 30, contrib = []; let expr = "", total = 0;
+  for (let i = 0; i < nT; i++) {
+    const v = ri(lo, hi); if (isDec && v % 10 === 0) return null;
+    const sg = rand() < 0.5 ? -1 : 1, c = sg * v; contrib.push(c); total += c;
+    if (i === 0) expr += (sg < 0 ? "−" : "") + dec(v, s);
+    else expr += (sg < 0 ? " − " : " + ") + dec(v, s);
+  }
+  if (total === 0) return null;
+  const ans = dec(total, s), unit = isDec ? 10 : 1;
+  return build(expr, ans,
+    [dec(-total, s), ...contrib.map((c) => dec(total - 2 * c, s)), dec(total + unit, s), dec(total - unit, s)],
+    `${expr} = ${ans}`);
+}
+function negParen() {
+  const a = ri(2, 12), b = ri(2, 12), c = ri(2, 12), d = ri(2, 12);
+  const t = pick([
+    `(-${a}) * ${b} + (-${c})`, `${a} * (-${b}) - (-${c})`, `(-${a}) * (-${b}) - ${c}`, `(-${a} + ${b}) * (-${c})`,
+    `${a} - (-${b}) * (${c} - ${d})`, `(-${a}) - ${b} * (-${c})`, `(-${a}) * (${b} - ${c}) + (-${d})`, `-${a} * (-${b}) + (-${c}) * ${d}`,
+  ]);
+  const ev = (e) => Function("return " + e)();
+  const r = ev(t); if (r === 0) return null;
+  const wrong = ev(t.replace(/\(-/g, "("));
+  const disp = t.replace(/-/g, "−").replace(/\*/g, "×");
+  return build(disp, M(r), [M(-r), M(wrong), M(-wrong), M(r + 2), M(r - 2), M(r + 10), M(r - 10)], `${disp} = ${M(r)}`);
+}
+const rawFrac = () => { const d = ri(2, 12); let n = ri(1, 11); if (n === d) n = 1; return { n, d, neg: rand() < 0.5, negDen: rand() < 0.5 }; };
+const rawVal = (f) => F(f.neg ? -f.n : f.n, f.neg && f.negDen ? -f.d : f.d); // neg=true: เครื่องหมายลบ (ที่เศษหรือส่วน)
+const rawDisp = (f) => (!f.neg ? `${f.n}/${f.d}` : f.negDen ? `${f.n}/(−${f.d})` : `(−${f.n}/${f.d})`);
+function fracOp(op) {
+  let f1 = rawFrac(), f2 = rawFrac(); if (!f1.neg && !f2.neg) f1.neg = true;
+  // neg + negDen: ใช้เศษเป็นลบเสมอเมื่อ negDen → ค่าเป็นลบ (n/(−d) = −n/d)
+  const v = (f) => (f.neg ? F(-f.n, f.d) : F(f.n, f.d));
+  const v1 = v(f1), v2 = v(f2);
+  const r = op === "+" ? fadd(v1, v2) : op === "−" ? fsub(v1, v2) : op === "×" ? fmul(v1, v2) : fdiv(v1, v2);
+  if (!r || r.n === 0) return null;
+  const alt = op === "+" ? fsub(v1, v2) : op === "−" ? fadd(v1, v2) : op === "×" ? fdiv(v1, v2) : fmul(v1, v2);
+  const naive = op === "+" || op === "−" ? F(v1.n + (op === "+" ? 1 : -1) * v2.n, Math.abs(v1.d) + Math.abs(v2.d)) : F(v1.n * v2.d, v1.d * v2.n === 0 ? 1 : v1.d * v2.n);
+  const cands = [alt, fneg(r), naive, fadd(r, F(1, r.d)), fsub(r, F(1, r.d)), r.n !== 0 ? F(r.d, r.n) : null].filter(Boolean).map(fstr);
+  const q = `${rawDisp(f1)} ${op} ${rawDisp(f2)}`;
+  return build(q, fstr(r), cands, `${q} = ${fstr(r)}`);
+}
+const FRAC_OPS = ["+", "−", "×", "÷", "+", "−", "×", "÷", "+", "−"];
+let _fo = 0; const fracNext = () => fracOp(FRAC_OPS[_fo++ % FRAC_OPS.length]);
+
+// ============ DAY 4: ร้อยละ / อัตราส่วน (ปานกลาง) ============
+const bz = (v) => `${ns(v)} บาท`, pc = (v) => `${ns(v)}%`;
+function pm1() {
+  const N = 20 * ri(2, 30), x = pick([5, 8, 12, 15, 16, 20, 25, 35, 40, 45, 60, 75, 80]); if ((N * x) % 100) return null;
+  const a = N * x / 100;
+  return build(`${x}% ของ ${N} เท่ากับเท่าใด`, ns(a), [ns(a * 10), ns(N - a), ns(a + 10), ns(a / 10), ns(N / x)], `${N} × ${x}/100 = ${ns(a)}`);
+}
+function pm2() {
+  const b = pick([20, 25, 40, 50, 60, 80, 120, 150, 200, 250, 400, 500]), a = ri(1, b - 1); if ((a * 100) % b) return null;
+  const x = a * 100 / b;
+  return build(`${a} เป็นกี่เปอร์เซ็นต์ของ ${b}`, pc(x), [pc(100 - x), pc(x + 10), pc(Math.max(1, x - 10)), pc(+(b * 100 / a).toFixed(2))], `(${a} ÷ ${b}) × 100 = ${ns(x)}%`);
+}
+function pm3() {
+  const N = 50 * ri(4, 40), x = pick([10, 15, 20, 25, 30, 40, 50]); if ((N * (100 - x)) % 100) return null;
+  const a = N * (100 - x) / 100, d = N * x / 100;
+  return build(`สินค้าราคา ${N} บาท ลดราคา ${x}% ต้องจ่ายกี่บาท`, bz(a), [bz(d), bz(N + d), bz(N - x), bz(a + 10)], `ลด ${ns(d)} บาท จ่าย ${N} − ${ns(d)} = ${ns(a)} บาท`);
+}
+function pm4() {
+  const N = 50 * ri(4, 40), x = pick([10, 15, 20, 25, 30, 40, 50]); if ((N * x) % 100) return null;
+  const d = N * x / 100, a = N + d;
+  return build(`ร้านซื้อสินค้ามาราคา ${N} บาท บวกกำไร ${x}% จะขายราคากี่บาท`, bz(a), [bz(d), bz(N - d), bz(N + x), bz(a + 10)], `กำไร ${ns(d)} บาท ขาย ${N} + ${ns(d)} = ${ns(a)} บาท`);
+}
+function pm5() {
+  const W = 20 * ri(3, 40), x = pick([5, 10, 12, 15, 20, 25, 30, 40, 45, 60]); if ((W * x) % 100) return null;
+  const p = W * x / 100;
+  return build(`${x}% ของจำนวนหนึ่งเท่ากับ ${p} จำนวนนั้นคือเท่าใด`, ns(W), [ns(p * x / 100), ns(p * 10), ns(p + x), ns(W + p)], `จำนวนนั้น = ${p} × 100 ÷ ${x} = ${ns(W)}`);
+}
+function pm6() {
+  const a = 10 * ri(4, 30), pct = pick([5, 10, 15, 20, 25, 30, 40, 50]), up = rand() < 0.5, b = a * (100 + (up ? pct : -pct)) / 100; if (!Number.isInteger(b)) return null;
+  const rev = +(Math.abs(b - a) * 100 / b).toFixed(2);
+  return build(`ราคาเดิม ${a} บาท เปลี่ยนเป็น ${b} บาท ราคา${up ? "เพิ่มขึ้น" : "ลดลง"}กี่เปอร์เซ็นต์`, pc(pct), [pc(rev), pc(pct + 5), pc(Math.max(1, pct - 5)), pc(pct * 2)], `เปลี่ยนไป ${Math.abs(b - a)} บาท เทียบราคาเดิม ${a}: ${Math.abs(b - a)}×100÷${a} = ${pct}%`);
+}
+const coprimePair = () => { for (;;) { const a = ri(2, 9), b = ri(2, 9); if (a !== b && gcd(a, b) === 1) return [a, b]; } };
+const rt = (...v) => v.join(" : ");
+function r1() {
+  const [a, b] = coprimePair(), k = ri(2, 9), f = [2, 3, 4, 5].find((f) => k % f === 0 && k / f > 1);
+  const partial = f ? rt(a * (k / f), b * (k / f)) : rt(a + 1, b);
+  return build(`จงทำอัตราส่วน ${a * k} : ${b * k} ให้เป็นอัตราส่วนอย่างต่ำ`, rt(a, b), [rt(b, a), partial, rt(a, b + 1), rt(a * k, b)], `หารทั้งสองพจน์ด้วย ห.ร.ม. = ${k} ได้ ${rt(a, b)}`);
+}
+function r2() {
+  const [a, b] = coprimePair(), per = ri(3, 15), T = (a + b) * per * 10;
+  const names = pick([["แดง", "ดำ"], ["มานะ", "มานี"], ["ก้อง", "กล้า"]]);
+  return build(`${names[0]} กับ ${names[1]} แบ่งเงินรวม ${T} บาท ตามอัตราส่วน ${a} : ${b} ${names[0]}ได้กี่บาท`, bz(per * 10 * a),
+    [bz(per * 10 * b), bz(per * 10), bz(per * 10 * (a + b) - per * 10 * a + per * 10), bz(T / a)],
+    `1 ส่วน = ${T} ÷ ${a + b} = ${per * 10} บาท ${names[0]}ได้ ${a} ส่วน = ${per * 10 * a} บาท`);
+}
+function r3() {
+  const [a, b] = coprimePair(), k = ri(2, 9), c = a * k, x = b * k;
+  return build(`ถ้า ${a} : ${b} = ${c} : x แล้ว x เท่ากับเท่าใด`, ns(x), [ns(c + b - a), ns(+(c * a / b).toFixed(2)), ns(x + a), ns(Math.max(1, x - a))], `x = ${b} × ${c} ÷ ${a} = ${x}`);
+}
+function r4() {
+  const u = pick([["นาที", "ชั่วโมง", 60], ["เซนติเมตร", "เมตร", 100], ["กรัม", "กิโลกรัม", 1000], ["เมตร", "กิโลเมตร", 1000]]);
+  const x = ri(2, 9) * (u[2] === 60 ? 5 : 10), y = ri(2, 6), big = y * u[2], g = gcd(x, big);
+  return build(`จงเขียนอัตราส่วน ${x} ${u[0]} ต่อ ${y} ${u[1]} ให้เป็นอัตราส่วนอย่างต่ำ`, rt(x / g, big / g), [rt(x, y), rt(big / g, x / g), rt(x / gcd(x, y), y / gcd(x, y)), rt(x / g + 1, big / g)], `เปลี่ยนหน่วยให้เหมือนกัน: ${y} ${u[1]} = ${big} ${u[0]} → ${x} : ${big} = ${rt(x / g, big / g)}`);
+}
+function r5() {
+  const [a, b] = coprimePair(); let c = ri(2, 9); if (c === a || c === b) c = ri(2, 9); const per = ri(2, 15) * 10, A = a * per;
+  return build(`เงินของ ก : ข : ค = ${a} : ${b} : ${c} ถ้า ก มี ${A} บาท แล้ว ข มีกี่บาท`, bz(per * b), [bz(per * c), bz(per * (a + b + c)), bz(A + b), bz(per)], `1 ส่วน = ${A} ÷ ${a} = ${per} บาท ข = ${b} ส่วน = ${per * b} บาท`);
+}
+function r6() {
+  const p = ri(1, 6), q = ri(2, 7), r = ri(2, 7), s = ri(1, 8); if (p === q || r === s) return null;
+  const L = lcm(q, r), x = p * L / q, y = L, z = s * L / r, g = gcd(gcd(x, y), z);
+  const ans = rt(x / g, y / g, z / g); if (gcd(p, q) !== 1 || gcd(r, s) !== 1) return null;
+  return build(`ถ้า A : B = ${p} : ${q} และ B : C = ${r} : ${s} แล้ว A : B : C เท่ากับเท่าใด`, ans, [rt(p, q, s), rt(p * r, q * s, s), rt(z / g, y / g, x / g), rt(p * s, q * s, q * r)], `ทำพจน์ B ให้เท่ากัน (ค.ร.น. ของ ${q} และ ${r} = ${L}) ได้ ${ans}`);
+}
+
+// ============ DAY 5: ประยุกต์ ============
+function pa1() {
+  const N = pick([400, 500, 800, 1000, 1200, 2000, 2500]), x = pick([10, 20, 25, 30, 40, 50]), y = pick([10, 20, 25, 30, 40, 50]);
+  if ((N * (100 - x) * (100 - y)) % 10000) return null;
+  const a = N * (100 - x) * (100 - y) / 10000;
+  return build(`เสื้อราคา ${N} บาท ลดราคา ${x}% แล้วลดเพิ่มอีก ${y}% จากราคาที่ลดแล้ว ต้องจ่ายกี่บาท`, bz(a),
+    [bz(N * (100 - x - y) / 100), bz(N * (100 - x) / 100), bz(N * (100 - y) / 100 - 10), bz(a + 20)],
+    `หลังลดครั้งแรก ${ns(N * (100 - x) / 100)} บาท แล้วลดอีก ${y}% → ${ns(a)} บาท (ห้ามบวกเปอร์เซ็นต์รวมกัน)`);
+}
+function pa2a() {
+  const C = 100 * ri(2, 20), p = pick([5, 10, 15, 20, 25, 30, 40]), prof = rand() < 0.5, S = C * (100 + (prof ? p : -p)) / 100; if (!Number.isInteger(S)) return null;
+  const ans = `${prof ? "กำไร" : "ขาดทุน"} ${p}%`, bad = +(Math.abs(S - C) * 100 / S).toFixed(2);
+  return build(`พ่อค้าซื้อสินค้ามา ${C} บาท ขายไป ${S} บาท เขา${prof ? "ได้กำไร" : "ขาดทุน"}หรือไม่ กี่เปอร์เซ็นต์`, ans,
+    [`${prof ? "ขาดทุน" : "กำไร"} ${p}%`, `${prof ? "กำไร" : "ขาดทุน"} ${ns(bad)}%`, `${prof ? "ขาดทุน" : "กำไร"} ${ns(bad)}%`, `${prof ? "กำไร" : "ขาดทุน"} ${p + 5}%`],
+    `ต่างกัน ${Math.abs(S - C)} บาท เทียบต้นทุน ${C}: ${ans}`);
+}
+function pa2b() {
+  const C = 100 * ri(2, 25), x = pick([10, 20, 25, 30, 40]), S = C * (100 - x) / 100; if (!Number.isInteger(S)) return null;
+  return build(`พ่อค้าขายสินค้าไปราคา ${S} บาท ขาดทุน ${x}% ของราคาทุน ราคาทุนกี่บาท`, bz(C), [bz(S * (100 + x) / 100), bz(S + x), bz(S + 10 * x), bz(C + 100)], `ราคาทุน = ${S} × 100 ÷ ${100 - x} = ${C} บาท`);
+}
+function pa2c() {
+  const C = 100 * ri(2, 20), T = 10 * ri(2, 20), x = pick([10, 20, 25, 30, 40]), tot = C + T; if ((tot * (100 + x)) % 100) return null;
+  const S = tot * (100 + x) / 100;
+  return build(`ซื้อสินค้ามา ${C} บาท เสียค่าขนส่ง ${T} บาท ต้องการกำไร ${x}% ของต้นทุนรวม ต้องขายกี่บาท`, bz(S),
+    [bz(C * (100 + x) / 100 + T), bz(tot * x / 100), bz(S + T), bz(C * (100 + x) / 100)], `ต้นทุนรวม ${tot} บาท ขาย ${tot} × ${100 + x}/100 = ${ns(S)} บาท`);
+}
+function pa3() {
+  const P = 1000 * ri(2, 30), r = pick([2, 3, 4, 5, 6]), t = ri(2, 5), I = P * r * t / 100, ask = rand() < 0.5;
+  return build(`ฝากเงิน ${P} บาท ดอกเบี้ยเชิงเดี่ยว ${r}% ต่อปี ฝากไว้ ${t} ปี ${ask ? "ได้ดอกเบี้ยกี่บาท" : "จะมีเงินรวมทั้งหมดกี่บาท"}`, bz(ask ? I : P + I),
+    ask ? [bz(P * r / 100), bz(P + I), bz(I * 2), bz(P * r)] : [bz(I), bz(P + P * r / 100), bz(P + I + 100), bz(P * (1 + r * t))],
+    `ดอกเบี้ย = ${P} × ${r}/100 × ${t} = ${I} บาท${ask ? "" : ` เงินรวม ${P} + ${I} = ${P + I} บาท`}`);
+}
+function pa4() {
+  const old = 20 * ri(5, 50), x = pick([5, 10, 15, 20, 25, 30, 40]), up = rand() < 0.5, nw = old * (100 + (up ? x : -x)) / 100; if (!Number.isInteger(nw)) return null;
+  return build(`ปีนี้โรงเรียนมีนักเรียน ${nw} คน ${up ? "เพิ่มขึ้น" : "ลดลง"}จากปีที่แล้ว ${x}% ปีที่แล้วมีนักเรียนกี่คน`, `${old} คน`,
+    [`${ns(nw * (100 + (up ? -x : x)) / 100)} คน`, `${nw - x} คน`, `${ns(nw + (up ? -1 : 1) * 10)} คน`, `${old + 20} คน`], `ปีนี้ = ปีที่แล้ว × ${100 + (up ? x : -x)}/100 → ปีที่แล้ว = ${nw} × 100 ÷ ${100 + (up ? x : -x)} = ${old}`);
+}
+function pa5() {
+  const Mm = 100 * ri(1, 5), x = pick([10, 15, 20, 24, 30, 40]), w = 50 * ri(1, 6), y = Mm * x / (Mm + w); if (!Number.isInteger(y) || y === x) return null;
+  return build(`น้ำเกลือ ${Mm} กรัม เข้มข้น ${x}% เติมน้ำเปล่า ${w} กรัม ความเข้มข้นใหม่กี่เปอร์เซ็นต์`, pc(y), [pc(x), pc(y * 2), pc(y + 5), pc(Math.max(1, y - 5))], `เกลือ ${Mm * x / 100} กรัม คงเดิม น้ำเกลือรวม ${Mm + w} กรัม → ${Mm * x / 100} ÷ ${Mm + w} × 100 = ${y}%`);
+}
+function ra1() {
+  const a = ri(1, 6), b = ri(2, 7), c = ri(2, 8), per = 50 * ri(1, 8), T = per * (a + b + c);
+  return build(`ก ข ค ร่วมลงทุนด้วยอัตราส่วน ${a} : ${b} : ${c} ได้กำไรรวม ${T} บาท แบ่งตามอัตราส่วนเงินลงทุน ข ได้กำไรกี่บาท`, bz(per * b), [bz(per * a), bz(per * c), bz(per * (a + c)), bz(T / b)], `1 ส่วน = ${T} ÷ ${a + b + c} = ${per} บาท ข ${b} ส่วน = ${per * b} บาท`);
+}
+function ra2() {
+  const [a, b] = coprimePair(), k = ri(2, 6), v = rand() < 0.5;
+  const q = v ? `สูตรขนมใช้แป้ง ${a} ถ้วย ต่อน้ำตาล ${b} ถ้วย ถ้าใช้แป้ง ${a * k} ถ้วย ต้องใช้น้ำตาลกี่ถ้วย` : `ผสมสีขาวกับสีน้ำเงินด้วยอัตราส่วน ${a} : ${b} ถ้าใช้สีขาว ${a * k} กระป๋อง ต้องใช้สีน้ำเงินกี่กระป๋อง`;
+  const u = v ? "ถ้วย" : "กระป๋อง";
+  return build(q, `${b * k} ${u}`, [`${b + a * k - a} ${u}`, `${ns(+(a * k * a / b).toFixed(2))} ${u}`, `${b * k + b} ${u}`, `${a * k} ${u}`], `${a} : ${b} = ${a * k} : x → x = ${b} × ${k} = ${b * k}`);
+}
+function ra3() {
+  const [a0, b0] = coprimePair(), a = Math.max(a0, b0), b = Math.min(a0, b0), per = ri(2, 9), D = (a - b) * per, S = (a + b) * per, ask = rand() < 0.5;
+  return ask
+    ? build(`อายุพ่อต่ออายุลูกเป็น ${a} : ${b} และอายุรวมกัน ${S} ปี พ่ออายุกี่ปี`, `${per * a} ปี`, [`${per * b} ปี`, `${S - per} ปี`, `${per * a + 5} ปี`, `${per * (a - b)} ปี`], `1 ส่วน = ${S} ÷ ${a + b} = ${per} พ่อ ${a} ส่วน = ${per * a} ปี`)
+    : build(`อายุพ่อต่ออายุลูกเป็น ${a} : ${b} และพ่ออายุมากกว่าลูก ${D} ปี ลูกอายุกี่ปี`, `${per * b} ปี`, [`${per * a} ปี`, `${D} ปี`, `${per * (a + b)} ปี`, `${per * b + 5} ปี`], `ต่างกัน ${a - b} ส่วน = ${D} ปี → 1 ส่วน = ${per} ลูก ${b} ส่วน = ${per * b} ปี`);
+}
+function ra4() {
+  const sc = pick([25000, 50000, 100000, 200000]), cm = ri(2, 20); if ((cm * sc) % 100000) return null;
+  const km = cm * sc / 100000;
+  return build(`แผนที่มาตราส่วน 1 : ${sc} วัดระยะบนแผนที่ได้ ${cm} เซนติเมตร ระยะจริงกี่กิโลเมตร`, `${ns(km)} กิโลเมตร`, [`${ns(km * 10)} กิโลเมตร`, `${ns(km / 10)} กิโลเมตร`, `${ns(cm * sc / 100)} กิโลเมตร`, `${ns(km + cm)} กิโลเมตร`], `${cm} × ${sc} = ${cm * sc} ซม. = ${ns(km)} กม. (100,000 ซม. = 1 กม.)`);
+}
+function ra5() {
+  const a = ri(3, 12), d = ri(4, 20), b = ri(2, 24); if (a === b || (a * d) % b) return null;
+  const ans = a * d / b;
+  return build(`ช่างก่อสร้าง ${a} คน ทำงานชิ้นหนึ่งเสร็จใน ${d} วัน ถ้ามีช่าง ${b} คน จะทำงานเดียวกันเสร็จในกี่วัน (ทำงานเร็วเท่ากัน)`, `${ns(ans)} วัน`, [`${ns(+(d * b / a).toFixed(2))} วัน`, `${Math.max(1, d + b - a)} วัน`, `${d} วัน`, `${ns(ans + 2)} วัน`], `งานรวม = ${a} × ${d} = ${a * d} คน-วัน ใช้ ${b} คน → ${a * d} ÷ ${b} = ${ns(ans)} วัน`);
+}
+
+// ============ DAY 6: สมการ ============
+const cs = (c) => (c.n === 1 && c.d === 1 ? "x" : c.n === -1 && c.d === 1 ? "−x" : c.d === 1 ? `${c.n < 0 ? "−" : ""}${Math.abs(c.n)}x` : `${fstr(c)} x`);
+const lin = (c, k) => { let s = ""; if (c.n !== 0) s = cs(c); if (k.n !== 0) { if (s) s += (k.n < 0 ? " − " : " + ") + fstr(F(Math.abs(k.n), k.d)); else s = fstr(k); } return s || "0"; };
+const I = (n) => F(n);
+function eq(q, xs, wrongs, why) {
+  if (xs.n === 0) return null;
+  const cands = wrongs.filter(Boolean).concat([fneg(xs), fadd(xs, I(1)), fsub(xs, I(1)), fadd(xs, I(2)), fsub(xs, I(2))]).map((w) => `x = ${fstr(w)}`);
+  return build(q, `x = ${fstr(xs)}`, cands, why(`x = ${fstr(xs)}`));
+}
+const nz = (lo, hi) => { for (;;) { const v = ri(lo, hi); if (v) return v; } };
+function e1() {
+  const xs = nz(-15, 20), a = ri(2, 20), plus = rand() < 0.5, b = plus ? xs + a : xs - a;
+  return eq(`x ${plus ? "+" : "−"} ${a} = ${M(b)}`, I(xs), [I(plus ? b + a : b - a)], (r) => `ย้าย ${a} ไปอีกข้างโดยเปลี่ยนเครื่องหมาย ได้ ${r}`);
+}
+function e2() {
+  if (rand() < 0.5) {
+    const a = nz(-9, 9), b = nz(-30, 30); if (Math.abs(a) < 2) return null;
+    return eq(`${M(a)}x = ${M(b)}`, F(b, a), [F(a, b), I(b - a), I(b + a)], (r) => `หารทั้งสองข้างด้วย ${M(a)} ได้ ${r}`);
+  }
+  const a = ri(2, 9), b = nz(-12, 12);
+  return eq(`x ÷ ${a} = ${M(b)}`, I(a * b), [F(b, a), I(b - a), I(b + a)], (r) => `คูณทั้งสองข้างด้วย ${a} ได้ ${r}`);
+}
+function e3() {
+  const xs = nz(-9, 12), a = nz(-9, 9), b = ri(1, 20); if (Math.abs(a) < 2) return null;
+  const t = ri(0, 2);
+  if (t === 0) { const c = a * xs + b; return eq(`${M(a)}x + ${b} = ${M(c)}`, I(xs), [F(c + b, a), I((c - b) * a)], (r) => `ย้าย ${b} → ${M(a)}x = ${M(c - b)} แล้วหารด้วย ${M(a)} ได้ ${r}`); }
+  if (t === 1) { const c = a * xs - b; return eq(`${M(a)}x − ${b} = ${M(c)}`, I(xs), [F(c - b, a), I((c + b) * a)], (r) => `ย้าย −${b} → ${M(a)}x = ${M(c + b)} แล้วหารด้วย ${M(a)} ได้ ${r}`); }
+  const c = b - a * xs; return eq(`${b} − ${a < 0 ? `(${M(a)}x)` : `${a}x`} = ${M(c)}`, I(xs), [F(c - b, a), F(c + b, a), I((b - c) * a)], (r) => `${M(-a)}x = ${M(c - b)} แล้วหารด้วย ${M(-a)} ได้ ${r}`);
+}
+function e4() {
+  const xs = nz(-9, 12), a = ri(2, 9), b = ri(1, 12), t = ri(0, 2);
+  if (t === 0) { const c = a * (xs + b); return eq(`${a}(x + ${b}) = ${M(c)}`, I(xs), [I(c / a + b), F(c - b, a)], (r) => `หารด้วย ${a} → x + ${b} = ${M(c / a)} ได้ ${r}`); }
+  if (t === 1) { const c = a * (xs - b); return eq(`${a}(x − ${b}) = ${M(c)}`, I(xs), [I(c / a - b), F(c + b, a)], (r) => `หารด้วย ${a} → x − ${b} = ${M(c / a)} ได้ ${r}`); }
+  const c = xs / 1; const x2 = a * nz(-8, 8), cc = x2 / a + b; return eq(`x ÷ ${a} + ${b} = ${M(cc)}`, I(x2), [F(cc - b, a), I((cc + b) * a), I(a * cc - b)], (r) => `ย้าย ${b} → x ÷ ${a} = ${M(cc - b)} คูณด้วย ${a} ได้ ${r}`);
+}
+const rfrac = (lo = 1, hi = 7, dlo = 2, dhi = 6) => { for (;;) { const n = ri(lo, hi), d = ri(dlo, dhi), s = rand() < 0.5 ? -1 : 1; const f = F(s * n, d); if (f.d > 1) return f; } };
+function e5() {
+  const t = ri(0, 3);
+  if (t === 0) { const c = rfrac(), xs = F(nz(-8, 8), 1), r = fmul(c, xs); return eq(`${cs(c)} = ${fstr(r)}`, xs, [fmul(r, c), fdiv(c, r)], (rr) => `คูณทั้งสองข้างด้วยตัวผกผันของ ${fstr(c)} ได้ ${rr}`); }
+  if (t === 1) { const k = rfrac(), xs = rfrac(1, 9, 2, 6), r = fadd(xs, k); return eq(`x + ${fstr(k).startsWith("−") ? "(" + fstr(k) + ")" : fstr(k)} = ${fstr(r)}`, xs, [fadd(r, k)], (rr) => `ย้าย ${fstr(k)} ไปอีกข้าง ได้ ${rr}`); }
+  if (t === 2) { const k = rfrac(), xs = rfrac(1, 9, 2, 6), r = fsub(xs, k); return eq(`x − ${fstr(k).startsWith("−") ? "(" + fstr(k) + ")" : fstr(k)} = ${fstr(r)}`, xs, [fsub(r, k)], (rr) => `ย้าย −(${fstr(k)}) ไปอีกข้าง ได้ ${rr}`); }
+  const c = rfrac(), k = rfrac(1, 9, 2, 6), xs = F(nz(-8, 8)), r = fadd(fmul(c, xs), k);
+  return eq(`${lin(c, k)} = ${fstr(r)}`, xs, [fdiv(fadd(r, k), c), fmul(fsub(r, k), c)], (rr) => `ย้าย ${fstr(k)} แล้วคูณด้วยตัวผกผันของ ${fstr(c)} ได้ ${rr}`);
+}
+function e6() {
+  const a = nz(-9, 9), c = nz(-9, 9); if (a === c || a + c === 0 || Math.abs(a) < 2) return null;
+  let b, d, xs;
+  if (rand() < 0.6) { xs = F(nz(-9, 9)); b = nz(-15, 15); d = (a - c) * xs.n + b; } else { b = nz(-15, 15); d = nz(-15, 15); if (b === d) return null; xs = F(d - b, a - c); }
+  return eq(`${lin(I(a), I(b))} = ${lin(I(c), I(d))}`, xs, [F(d + b, a - c), F(d - b, a + c)], (rr) => `ย้ายพจน์ x มารวมกัน: ${M(a - c)}x = ${M(d - b)} ได้ ${rr}`);
+}
+
+// ---------- รวมเป็นแต่ละวัน ----------
+const days = [];
+const day = (n, title, qs) => days.push({ day: n, title, questions: qs });
+
+seed(1001);
+day(1, "คูณและหารทศนิยม", [...take(mult, 15, "ส่วนที่ 1 การคูณทศนิยม"), ...take(divd, 15, "ส่วนที่ 2 การหารทศนิยม")]);
+
+seed(2002);
+day(2, "จำนวนติดลบและเศษส่วน", [
+  ...take(() => negAddSub(), 10, "ส่วนที่ 1 การบวก/ลบ ที่มีค่าติดลบปนอยู่"),
+  ...take(negParen, 10, "ส่วนที่ 2 การคูณ/บวก/ลบ (มีวงเล็บ)"),
+  ...take(fracNext, 10, "ส่วนที่ 3 เศษส่วน (บวก ลบ คูณ หาร — มีเศษหรือส่วนติดลบ)"),
+]);
+
+seed(3003); _fo = 0;
+day(3, "ทบทวนวันที่ 1–2", shuffle([...take(mult, 10), ...take(divd, 10), ...take(() => negAddSub(), 10), ...take(negParen, 10), ...take(fracNext, 10)]));
+
+seed(4004);
+day(4, "ร้อยละและอัตราส่วน (ปานกลาง)", [
+  ...take(() => pick([pm1, pm2, pm3, pm4, pm5, pm6])(), 0 || 20, "ส่วนที่ 1 ร้อยละ"),
+  ...take(() => pick([r1, r2, r3, r4, r5, r6])(), 20, "ส่วนที่ 2 อัตราส่วน"),
+]);
+
+seed(5005);
+day(5, "ร้อยละและอัตราส่วน (ประยุกต์)", [
+  ...take(() => pick([pa1, pa2a, pa2b, pa2c, pa3, pa4, pa5])(), 10, "ส่วนที่ 1 ร้อยละ (โจทย์ประยุกต์)"),
+  ...take(() => pick([ra1, ra2, ra3, ra4, ra5])(), 10, "ส่วนที่ 2 อัตราส่วน (โจทย์ประยุกต์)"),
+]);
+
+seed(6006);
+day(6, "แก้สมการตัวแปรเดียว", [
+  ...take(e1, 4, "ระดับ 1 บวก/ลบ"), ...take(e2, 4, "ระดับ 2 คูณ/หาร"), ...take(e3, 6, "ระดับ 3 สองขั้นตอน"),
+  ...take(e4, 5, "ระดับ 4 มีวงเล็บและการหาร"), ...take(e5, 6, "ระดับ 5 เศษส่วน"), ...take(e6, 5, "ระดับ 6 ตัวแปรอยู่ทั้งสองข้าง"),
+]);
+
+seed(7007);
+day(7, "ทบทวนวันที่ 4–6", shuffle([
+  ...take(() => pick([pm1, pm2, pm3, pm4, pm5, pm6])(), 8), ...take(() => pick([pa1, pa2a, pa2b, pa2c, pa3, pa4, pa5])(), 7),
+  ...take(() => pick([r1, r2, r3, r4, r5, r6])(), 8), ...take(() => pick([ra1, ra2, ra3, ra4, ra5])(), 7),
+  ...take(e1, 2), ...take(e2, 2), ...take(e3, 4), ...take(e4, 4), ...take(e5, 4), ...take(e6, 4),
+]));
+
+// ---------- ตรวจความถูกต้องของโครงสร้าง ----------
+for (const d of days) for (const q of d.questions) {
+  if (q.choices.length !== 4 || new Set(q.choices).size !== 4 || !(q.answer >= 0 && q.answer < 4)) throw new Error("โครงสร้างผิด: " + q.q);
+}
+
+const header = `// 📄 DailyQuest/data.js — โปรเจกต์ "ทบทวนพื้นฐานคณิตศาสตร์"
+//  ไฟล์นี้สร้างจาก tools/gen-data.js (เฉลยคำนวณจากโค้ด) — แก้ตรงนี้ได้เลย หรือรัน  node DailyQuest/tools/gen-data.js  เพื่อสร้างใหม่ (จะทับไฟล์นี้)
+//  TOTAL_DAYS = 30 เสมอ — วันที่ยังไม่มีเนื้อหาจะขึ้น "เร็วๆ นี้" และปลดล็อกไม่ได้
+//  เพิ่มวันใหม่ = เพิ่ม object ใน DQ_DAYS ด้วย day: <เลขวัน> (ไม่ต้องเรียงลำดับ)
+//  รูปแบบข้อ: { q, choices:[4 ตัวเลือก], answer:<index 0-3>, why:"เฉลย", section:"หัวข้อย่อย(ไม่ใส่ก็ได้)" }
+//  เศษส่วนเขียน a/b ได้เลย ระบบจะแสดงเป็นเศษส่วนซ้อน, ส่วนติดลบเขียน a/(−b)
+
+`;
+const cfg = `window.DQ_CONFIG = {\n  TOTAL_DAYS: 30,\n  PASS_PERCENT: 70, // ต้องได้เท่านี้ขึ้นไปถึงนับว่าผ่านเควสต์ (ทำซ้ำได้ในวันเดียวกัน)\n  TITLE: "Daily Quest 30 วัน — ทบทวนพื้นฐานคณิตศาสตร์",\n};\n\n`;
+const body = "window.DQ_DAYS = [\n" + days.map((d) =>
+  `  { day: ${d.day}, title: ${JSON.stringify(d.title)}, questions: [\n` + d.questions.map((q) => "    " + JSON.stringify(q)).join(",\n") + "\n  ]}"
+).join(",\n") + ",\n];\n";
+fs.writeFileSync(path.join(__dirname, "..", "data.js"), header + cfg + body, "utf8");
+console.log(days.map((d) => `Day ${d.day}: ${d.questions.length} ข้อ`).join("\n"));
