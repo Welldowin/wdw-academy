@@ -25,6 +25,7 @@ Games/DavinciCode/
 # หน้าตรวจข้อสอบสำหรับครู (แสดงเฉลย) ไม่ต้องขึ้นเว็บจริง
 Quizzes/m2-science/ch3-final/review.html
 Quizzes/m2-science/ch4-motion-final/review.html
+Quizzes/m2-science/matter-final/review.html
 
 # ไฟล์ตั้งค่า/เครื่องมือ ไม่ต้องขึ้นเว็บ
 firebase-debug.log

@@ -245,6 +245,18 @@ window.QUIZ_CONFIG = {
       hardChapter: "Graph",
     },
 
+    // Final Test วิทยาศาสตร์ ม.2 สมบัติของธาตุและสสาร (หน้าสอบอยู่ที่ Quizzes/m2-science/matter-final/)
+    "m2-science__chem-matter-final": {
+      courseId: "m2-science",
+      testKey:  "chem-matter-final",
+      title:    "Final Test : วิทยาศาสตร์ ม.2 สมบัติของธาตุและสสาร (30 ข้อ)",
+      prerequisiteQuizzes: [],
+      timeLimitSec: 5400,
+      questionFile: "../m2-science/matter-final/questions.js",
+      personaRules: "v16",
+      hardChapter: "MP",
+    },
+
     // ── ตัวอย่างการเพิ่มชุดสอบในอนาคต ───────────────────────────
     // "m4-term1-math__test01": {
     //   courseId: "m4-term1-math",
