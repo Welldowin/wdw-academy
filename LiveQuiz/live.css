@@ -1,0 +1,68 @@
+:root{--blue:#274e96;--blue-d:#1d3c75;--blue-s:#e8eefb;--gold:#e3a544;--gold-s:#fdf3dc;--green:#3d8b3d;--green-s:#e7f3e1;--red:#c4453b;--red-s:#fbe9e6;--bg:#f7f4ed;--line:#e6e0d2;--text:#1f2937;--muted:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Kanit","Segoe UI",sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:var(--bg);min-height:100vh}
+.page{max-width:900px;margin:0 auto;padding:16px 16px 60px}
+.hidden{display:none!important}.muted{color:var(--muted)}.center{text-align:center}
+.hero{background:linear-gradient(135deg,var(--blue),#3a64b0);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:16px}
+.hero h1{margin:0;font-size:24px;font-weight:600}.hero p{margin:2px 0 0;color:#dbe6fb;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(60,50,20,.08)}
+label{display:block;font-weight:500;margin:10px 0 4px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:240px;font-size:15px;line-height:1.5}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 22px;background:var(--blue);color:#fff;cursor:pointer}
+.btn:hover{background:var(--blue-d)}.btn:disabled{opacity:.5;cursor:default}
+.btn.gold{background:var(--gold);color:#4a3200}.btn.ghost{background:var(--blue-s);color:var(--blue-d)}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.bigcode{font-size:64px;font-weight:700;letter-spacing:.12em;color:var(--blue-d);line-height:1.1}
+#qr{background:#fff;padding:12px;border-radius:12px;border:1px solid var(--line);display:inline-block}
+.qtext{font-size:28px;font-weight:500;line-height:1.5;margin:6px 0 16px;white-space:pre-wrap}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.choices{grid-template-columns:1fr}}
+.choice{font:inherit;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;font-size:20px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.choice b{background:var(--blue-s);color:var(--blue-d);border-radius:8px;min-width:34px;text-align:center}
+button.choice:active{transform:scale(.98)}
+.choice.picked{border-color:var(--blue);background:var(--blue-s)}
+.choice.right{border-color:var(--green);background:var(--green-s)}
+.choice.wrong{border-color:var(--red);background:var(--red-s)}
+.timer{font-size:40px;font-weight:700;color:var(--blue-d);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transition:width .25s linear}
+.board{width:100%;border-collapse:collapse}.board td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.board td:first-child{width:56px;font-weight:700;color:var(--blue-d)}.board td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.board tr.me{background:var(--gold-s)}
+.medal{font-size:22px}
+.dist{display:flex;gap:10px;align-items:flex-end;height:110px;margin:8px 0}
+.dist div{flex:1;background:var(--blue-s);border-radius:8px 8px 0 0;position:relative;min-height:4px}
+.dist div.ok{background:var(--green)}.dist span{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:14px}
+.dist em{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-style:normal;font-size:14px;color:var(--muted)}
+.err{background:var(--red-s);border:1px solid #efbab4;color:#7a2118;border-radius:12px;padding:12px 14px;margin-bottom:12px;white-space:pre-wrap}
+.pill{display:inline-block;background:var(--blue-s);color:var(--blue-d);border-radius:20px;padding:2px 14px;font-weight:500}
+.huge{font-size:56px;font-weight:700;line-height:1.2}
+/* ---------- ตัวแก้โจทย์ ---------- */
+.qcard{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#fcfbf7}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600;color:var(--blue-d)}
+.opt{display:flex;gap:8px;align-items:center;margin:6px 0}
+.opt .let{background:var(--blue-s);color:var(--blue-d);border-radius:8px;min-width:34px;text-align:center;font-weight:600}
+.opt input[type=radio]{width:20px;height:20px;accent-color:var(--green)}
+.opt .x{border:0;background:var(--red-s);color:var(--red);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:18px}
+.btn.sm{padding:6px 14px;font-size:15px;border-radius:10px}
+.tiny{font-size:13px;color:var(--muted)}
+/* ---------- เวทีประมวลผล ---------- */
+.stage{display:flex;gap:14px;align-items:flex-end;justify-content:center;margin:10px 0 6px;min-height:380px;padding:16px 8px;border-radius:16px;background:linear-gradient(180deg,#1d2a52,#273d7a);color:#fff}
+.col{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.55;transition:opacity .3s,transform .3s}
+.col.on{opacity:1;transform:translateY(-6px)}
+.col.right{opacity:1}.col.dim{opacity:.35}
+.col .num{font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.col .tube{width:100%;height:240px;background:rgba(255,255,255,.1);border-radius:12px;display:flex;align-items:flex-end;overflow:hidden}
+.col .fill{width:100%;height:0;background:linear-gradient(180deg,#ffd36b,#e3a544);border-radius:10px 10px 0 0}
+.col.right .fill{background:linear-gradient(180deg,#7be07b,#3d8b3d);box-shadow:0 0 28px #7be07b}
+.col.right .num{color:#9dfc9d;text-shadow:0 0 18px #4be04b}
+.col .lab{font-weight:700;font-size:22px;background:rgba(255,255,255,.18);border-radius:8px;padding:0 14px}
+.col .otxt{font-size:14px;text-align:center;min-height:42px;color:#dbe6fb}
+.col .firsts{font-size:13px;text-align:center;color:#ffe7b0;min-height:60px;line-height:1.35}
+.drum{font-size:30px;text-align:center;font-weight:600;color:var(--blue-d);margin:6px 0;min-height:44px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}
+.shake{animation:shake .12s infinite}
+.conf{position:fixed;top:-30px;font-size:26px;pointer-events:none;z-index:50;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+.rankbox{font-size:24px;font-weight:600;color:var(--blue-d);background:var(--gold-s);border-radius:14px;padding:14px;margin-top:12px;text-align:center}

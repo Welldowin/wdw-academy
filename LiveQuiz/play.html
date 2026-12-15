@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Quiz — นักเรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./live.css">
+</head>
+<body><div class="page">
+<header class="hero"><h1>⚡ Live Quiz</h1><p id="sub">เข้าห้องเพื่อเล่น</p></header>
+<div id="err" class="err hidden"></div>
+
+<section id="join" class="card">
+  <label>รหัสห้อง (5 หลัก)</label><input type="text" id="code" inputmode="numeric" maxlength="5">
+  <label>ชื่อที่จะแสดงบนอันดับ</label><input type="text" id="name" maxlength="20" placeholder="เช่น ต้นข้าว ม.5/2">
+  <p><button class="btn" id="go" style="width:100%">เข้าห้อง</button></p>
+</section>
+
+<section id="wait" class="card center hidden">
+  <div class="huge">⏳</div><h2 id="waitMsg">รอครูเริ่ม…</h2><p class="muted" id="waitSub"></p>
+</section>
+
+<section id="ques" class="card hidden">
+  <div class="row" style="justify-content:space-between"><span class="pill" id="qno"></span><span class="timer" id="timer"></span></div>
+  <div class="bar" style="margin:8px 0"><i id="barfill"></i></div>
+  <div class="qtext" id="qtext" style="font-size:22px"></div>
+  <div class="choices" id="choices"></div>
+  <p class="center muted" id="sent"></p>
+</section>
+
+<section id="res" class="card hidden">
+  <div class="center"><div class="huge" id="verdict"></div><p id="pts" style="font-size:20px;margin:0"></p></div>
+  <div class="choices" id="rchoices" style="margin-top:14px"></div>
+  <h3 style="margin-bottom:4px">อันดับของคุณ</h3>
+  <p style="margin:0;font-size:20px"><b id="myrank"></b> • <b id="myscore"></b> คะแนน</p>
+  <h3 style="margin-bottom:4px">🏆 10 อันดับแรก</h3>
+  <table class="board" id="top"></table>
+</section>
+</div>
+
+<script type="module">
+import { db, fs, ensureUser, LETTERS, esc, sfx } from "./shared.js";
+const $ = (id) => document.getElementById(id);
+const show = (id) => ["join","wait","ques","res"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+const showErr = (m) => { $("err").textContent = m; $("err").classList.remove("hidden"); };
+const params = new URLSearchParams(location.search);
+$("code").value = params.get("room") || localStorage.getItem("lqRoom") || "";
+$("name").value = localStorage.getItem("lqName") || "";
+
+let user, code, me = {}, room = null, tick = null, pickedFor = {}, lastSfx = "", myAns = {}, unsubAns = null;
+
+$("go").onclick = async () => {
+  const c = $("code").value.trim(), n = $("name").value.trim();
+  if (!/^\d{5}$/.test(c)) return showErr("รหัสห้องต้องเป็นตัวเลข 5 หลัก");
+  if (!n) return showErr("กรุณาใส่ชื่อ");
+  sfx.unlock(); $("go").disabled = true; $("err").classList.add("hidden");
+  try {
+    user = await ensureUser();
+    const rs = await fs.getDoc(fs.doc(db, "liveRooms", c));
+    if (!rs.exists()) throw new Error("ไม่พบห้องนี้ ตรวจรหัสอีกครั้ง");
+    const pref = fs.doc(db, "liveRooms", c, "players", user.uid);
+    if (!(await fs.getDoc(pref)).exists())
+      await fs.setDoc(pref, { name: n, joinedAt: fs.serverTimestamp(), score: 0 });
+    code = c; localStorage.setItem("lqName", n); localStorage.setItem("lqRoom", c);
+    $("sub").textContent = `ห้อง ${c} • ${n}`;
+    fs.onSnapshot(pref, (d) => { me = d.data() || {}; render(); });
+    fs.onSnapshot(fs.doc(db, "liveRooms", c), (d) => { room = d.data(); render(); }, (e) => showErr("เชื่อมต่อห้องไม่ได้: " + e.code));
+    show("wait");
+  } catch (e) { $("go").disabled = false; showErr(e.message || e.code); }
+};
+if (params.get("room")) $("code").readOnly = true;
+
+function render() {
+  if (!room) return;
+  clearInterval(tick);
+  if (room.status === "lobby") { show("wait"); $("waitMsg").textContent = "รอครูเริ่ม…"; $("waitSub").textContent = "เข้าห้องสำเร็จแล้ว ดูจอครูได้เลย"; }
+  else if (room.status === "question" && room.q) renderQuestion();
+  else if (room.status === "counting") { show("wait"); $("waitMsg").textContent = "🥁 ลุ้นผล…"; $("waitSub").textContent = "ดูจอครูได้เลย"; if (lastSfx !== "c" + room.qIndex) { lastSfx = "c" + room.qIndex; sfx.roll(2300); } }
+  else if (room.status === "reveal" && room.result) renderResult();
+  else if (room.status === "end") {
+    show("wait");
+    $("waitMsg").textContent = `จบเกม! คุณได้อันดับ ${me.rank || "-"}`;
+    $("waitSub").textContent = `${me.score || 0} คะแนน`;
+  }
+}
+
+function renderQuestion() {
+  const i = room.qIndex, q = room.q;
+  show("ques");
+  $("qno").textContent = `ข้อ ${i + 1} / ${room.qCount}`;
+  $("qtext").textContent = q.text;
+  const done = pickedFor[i] !== undefined;
+  $("choices").innerHTML = q.choices.map((c, k) =>
+    `<button class="choice ${pickedFor[i] === k ? "picked" : ""}" data-k="${k}" ${done ? "disabled" : ""}><b>${LETTERS[k]}</b><span>${esc(c)}</span></button>`).join("");
+  $("sent").innerHTML = done ? (myAns[i] ? `<div class="rankbox">🎯 คุณเป็นคนที่ <span style="font-size:34px">${myAns[i]}</span> ที่เลือกข้อ ${LETTERS[pickedFor[i]]}</div><div class="muted">รอครูประมวลผล…</div>` : "✅ ส่งคำตอบแล้ว กำลังจัดอันดับ…") : "";
+  $("choices").querySelectorAll("button").forEach((b) => (b.onclick = () => submit(i, +b.dataset.k)));
+  const tickFn = () => {
+    const left = Math.max(0, (room.qEndsAt - Date.now()) / 1000);
+    $("timer").textContent = Math.ceil(left); $("timer").classList.toggle("low", left <= 5);
+    $("barfill").style.width = Math.min(100, (left / q.secs) * 100) + "%";
+    if (left <= 0) { $("choices").querySelectorAll("button").forEach((b) => (b.disabled = true)); if (!done) $("sent").textContent = "หมดเวลา"; }
+  };
+  tickFn(); tick = setInterval(tickFn, 200);
+}
+
+async function submit(i, k) {
+  if (pickedFor[i] !== undefined) return;
+  pickedFor[i] = k; renderQuestion();
+  try {
+    await fs.setDoc(fs.doc(db, "liveRooms", code, "answers", `${i}_${user.uid}`),
+      { uid: user.uid, name: me.name || "", q: i, choice: k, t: fs.serverTimestamp() });
+    sfx.pop();
+    if (unsubAns) unsubAns();
+    unsubAns = fs.onSnapshot(fs.doc(db, "liveRooms", code, "answers", `${i}_${user.uid}`), (d) => {
+      const r = d.data()?.rank; if (r && myAns[i] !== r) { myAns[i] = r; sfx.ding(); if (room && room.qIndex === i && room.status === "question") renderQuestion(); }
+    });
+  } catch (e) { delete pickedFor[i]; renderQuestion(); showErr("ส่งคำตอบไม่สำเร็จ: " + (e.code || e.message)); }
+}
+
+function renderResult() {
+  const r = room.result, i = r.q, picked = pickedFor[i];
+  show("res");
+  const ok = me.lastQ === i && me.lastCorrect;
+  if (lastSfx === "r" + i) { /* เล่นเสียงครั้งเดียว */ } 
+  $("verdict").textContent = picked === undefined ? "⏱️ ไม่ได้ตอบ" : r.correct < 0 ? "📊 ขอบคุณที่โหวต" : ok ? "✅ ถูกต้อง!" : "❌ ยังไม่ถูก";
+  $("pts").textContent = ok ? `+${me.lastPts} คะแนน` : "";
+  if (lastSfx !== "r" + i) { lastSfx = "r" + i; if (picked !== undefined && r.correct >= 0) (ok ? sfx.fanfare() : sfx.buzz()); }
+  $("rchoices").innerHTML = room.q ? room.q.choices.map((c, k) =>
+    `<div class="choice ${k === r.correct ? "right" : k === picked ? "wrong" : ""}"><b>${LETTERS[k]}</b><span>${esc(c)}</span><span style="margin-left:auto;font-weight:600">${r.dist[k]} คน</span></div>`).join("") : "";
+  $("myrank").textContent = `ที่ ${me.rank || "-"} / ${r.total}`;
+  $("myscore").textContent = me.score || 0;
+  $("top").innerHTML = r.top.map((t, k) =>
+    `<tr class="${t.name === me.name && t.score === me.score ? "me" : ""}"><td>${k < 3 ? ["🥇","🥈","🥉"][k] : k + 1}</td><td>${esc(t.name)}</td><td>${t.score}</td></tr>`).join("");
+}
+</script></body></html>
