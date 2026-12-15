@@ -34,3 +34,4 @@ firestore.rules
 DailyQuest/tools/
 .wrangler/
 Games/.wrangler/
+firestore.indexes.json

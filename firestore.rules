@@ -41,46 +41,32 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Live Quiz — ห้องตอบคำถามสดด้วย QR (LiveQuiz/)
-    //   liveRooms/{code}            ห้อง (เขียนได้เฉพาะครูเจ้าของห้อง hostUid)
-    //   liveRooms/{code}/secret/key เฉลย (ครูอ่าน/เขียนคนเดียว)
-    //   liveRooms/{code}/players/*  ผู้เล่น (สร้างตัวเอง คะแนนให้ครูเป็นคนเขียน)
-    //   liveRooms/{code}/answers/*  คำตอบ ข้อละครั้ง เวลาเป็นของเซิร์ฟเวอร์
-    match /liveRooms/{code} {
-      function roomData() { return get(/databases/$(database)/documents/liveRooms/$(code)).data; }
-      function isHost() { return request.auth != null && roomData().hostUid == request.auth.uid; }
+    // Live Quiz — สแกน QR แล้วตอบได้เลย ไม่มีห้อง (LiveQuiz/)
+    //   liveQuiz/state              สถานะข้อปัจจุบัน (เขียนได้เฉพาะหน้าครู hostUid; ครูเครื่องอื่นรับช่วงได้ถ้าเงียบเกิน 10 นาที)
+    //   liveQuiz/state/answers/{round_dev}  คำตอบของนักเรียน 1 เครื่องต่อ 1 รอบ (เปลี่ยนข้อ/รีเซ็ต = round+1)
+    match /liveQuiz/state {
+      function isHost() { return request.auth != null && get(/databases/$(database)/documents/liveQuiz/state).data.hostUid == request.auth.uid; }
 
-      allow read: if request.auth != null;
+      allow read: if true;
       allow create: if request.auth != null && request.resource.data.hostUid == request.auth.uid;
-      allow update: if request.auth != null && resource.data.hostUid == request.auth.uid
-        && request.resource.data.hostUid == resource.data.hostUid;
+      allow update: if request.auth != null && request.resource.data.hostUid == request.auth.uid
+        && (resource.data.hostUid == request.auth.uid || request.time > resource.data.hbAt + duration.value(10, 'm'));
       allow delete: if false;
 
-      match /secret/{d} { allow read, write: if isHost(); }
-
-      match /players/{uid} {
-        allow read: if request.auth != null;
-        allow create: if request.auth != null && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['name', 'joinedAt', 'score'])
-          && request.resource.data.name is string && request.resource.data.name.size() <= 30
-          && request.resource.data.score == 0
-          && request.resource.data.joinedAt == request.time;
-        allow update: if isHost();
-        allow delete: if false;
-      }
-
       match /answers/{aid} {
-        allow read: if isHost() || (request.auth != null && resource.data.uid == request.auth.uid);
-        allow create: if request.auth != null
-          && aid == string(request.resource.data.q) + '_' + request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'q', 'choice', 't'])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.choice is int && request.resource.data.choice >= 0 && request.resource.data.choice <= 7
+        allow read: if true;   // มีแค่ เครื่อง/รอบ/ตัวเลือก/เวลา — ไม่มีชื่อ
+        allow create: if request.resource.data.keys().hasOnly(['dev', 'round', 'choice', 'key', 't'])
+          && request.resource.data.dev is string && request.resource.data.dev.size() >= 6 && request.resource.data.dev.size() <= 40
+          && request.resource.data.round is int && request.resource.data.choice is int
+          && request.resource.data.choice >= 0 && request.resource.data.choice <= 7
+          && aid == string(request.resource.data.round) + '_' + request.resource.data.dev
+          && request.resource.data.key == string(request.resource.data.round) + '_' + string(request.resource.data.choice)
           && request.resource.data.t == request.time
-          && roomData().status == 'question' && roomData().qIndex == request.resource.data.q;
-        // ครูเขียนอันดับ "ในตัวเลือกนั้น" กลับให้นักเรียนเห็นทันที
-        allow update: if isHost() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rank']);
-        allow delete: if false;
+          && get(/databases/$(database)/documents/liveQuiz/state).data.status == 'open'
+          && get(/databases/$(database)/documents/liveQuiz/state).data.round == request.resource.data.round
+          && request.resource.data.choice < get(/databases/$(database)/documents/liveQuiz/state).data.q.choices.size();
+        allow update: if false;
+        allow delete: if isHost();
       }
     }
   }

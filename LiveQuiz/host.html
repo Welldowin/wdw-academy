@@ -6,63 +6,56 @@
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./live.css">
 </head>
-<body><div class="page">
-<header class="hero"><div class="row" style="justify-content:space-between"><div><h1>⚡ Live Quiz — หน้าครู</h1><p>สแกน QR → ตอบบนมือถือ → ลุ้นผลบนจอ</p></div><button class="btn ghost sm" id="mute">🔊 เสียง</button></div></header>
+<body><div class="page" style="max-width:1000px">
+<header class="hero"><div class="row" style="justify-content:space-between"><div><h1>⚡ Live Quiz — หน้าครู</h1><p>สแกน QR แล้วตอบได้ทันที • ได้บัตรคิวตามลำดับที่ตอบ</p></div><button class="btn ghost sm" id="mute">🔊 เสียง</button></div></header>
 <div id="err" class="err hidden"></div>
+<div id="loading" class="card center">กำลังเชื่อมต่อ…</div>
 
-<!-- 1 สร้างข้อสอบ -->
-<section id="setup" class="card">
-  <div class="row"><div style="flex:1;min-width:200px"><label>ชื่อชุดคำถาม</label><input type="text" id="title" value="Live Quiz" maxlength="60"></div>
-  <div style="width:150px"><label>เวลาต่อข้อ (วินาที)</label><input type="number" id="secs" value="20" min="5" max="300"></div></div>
-  <div id="editor" style="margin-top:14px"></div>
-  <button class="btn ghost" id="addQ">＋ เพิ่มข้อ</button>
-  <p class="tiny">เลือกวงกลมหน้าตัวเลือกเพื่อกำหนดเฉลย • ถ้าไม่เลือกเฉลย ข้อนั้นจะเป็นโหวต (ไม่มีคะแนน) • ตัวเลือก 2–8 ข้อ</p>
-  <p id="parseInfo" class="muted"></p>
-  <button class="btn" id="create">สร้างห้อง</button>
-</section>
-
-<!-- 2 ห้องรอ -->
-<section id="lobby" class="card hidden center">
-  <p class="muted" style="margin:0">สแกน QR หรือเข้า <b id="joinUrl"></b> แล้วใส่รหัสห้อง</p>
-  <div class="bigcode" id="code"></div>
-  <div id="qr" style="margin:12px 0"></div>
-  <p><span class="pill">ผู้เล่น <b id="pc">0</b> คน</span></p>
-  <p id="names" class="muted"></p>
-  <button class="btn gold" id="start" disabled>เริ่มข้อที่ 1</button>
-</section>
-
-<!-- 3 โจทย์ / ประมวลผล -->
-<section id="play" class="card hidden">
-  <div class="row" style="justify-content:space-between">
-    <span class="pill" id="qno"></span><span class="muted" id="answered"></span><span class="timer" id="timer"></span>
+<main id="main" class="hidden">
+  <div class="row" style="align-items:stretch">
+    <section class="card center" style="width:300px;margin:0">
+      <b>ให้นักเรียนสแกน</b>
+      <div id="qr" style="margin:10px 0"></div>
+      <div class="tiny" id="joinUrl" style="word-break:break-all"></div>
+      <p style="margin:10px 0 0"><span class="pill">ตอบแล้ว <b id="cnt" style="font-size:26px">0</b> คน</span></p>
+    </section>
+    <section class="card" style="flex:1;min-width:300px;margin:0">
+      <div class="row" style="justify-content:space-between"><span class="pill" id="qno">ยังไม่เริ่ม</span><span id="stat" class="muted"></span></div>
+      <div class="qtext" id="qtext" style="font-size:24px">กดเลือกข้อด้านล่างเพื่อเริ่ม</div>
+      <div class="choices" id="choices"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn gold" id="reveal" disabled>🥁 ปิดรับ & ประมวลผล</button>
+        <button class="btn ghost" id="reset" disabled>🔄 รีเซ็ต (ล้างคำตอบ)</button>
+      </div>
+    </section>
   </div>
-  <div class="bar" style="margin:8px 0"><i id="barfill" style="width:100%"></i></div>
-  <div class="qtext" id="qtext"></div>
-  <div class="choices" id="choices"></div>
-  <div id="resultBox" class="hidden">
+
+  <section class="card" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between"><b>เลือกข้อ <span class="tiny">(เปลี่ยนข้อ = ล้างคำตอบอัตโนมัติ)</span></b>
+      <span><button class="btn sm ghost" id="prev">◀ ก่อนหน้า</button> <button class="btn sm" id="next">ถัดไป ▶</button></span></div>
+    <div id="pills" class="row" style="gap:8px;margin-top:10px"></div>
+  </section>
+
+  <section id="resultBox" class="card hidden">
     <div class="drum" id="drum"></div>
     <div class="stage" id="stage"></div>
-    <div id="lbBox" class="hidden"><h3 style="margin:18px 0 6px">🏆 อันดับรวม</h3><table class="board" id="top"></table></div>
-  </div>
-  <div class="row" style="margin-top:16px">
-    <button class="btn ghost" id="reveal">ประมวลผล 🥁</button>
-    <button class="btn gold hidden" id="next">ข้อต่อไป</button>
-  </div>
-</section>
+  </section>
 
-<!-- 4 จบ -->
-<section id="end" class="card hidden">
-  <h2 class="center" style="margin-top:0">🎉 สรุปอันดับสุดท้าย</h2>
-  <table class="board" id="final"></table>
-  <p class="center"><button class="btn" onclick="location.reload()">สร้างห้องใหม่</button></p>
-</section>
+  <section class="card">
+    <details id="edBox"><summary style="cursor:pointer;font-weight:600">✏️ แก้ไขโจทย์ / ตัวเลือก</summary>
+      <div id="editor" style="margin-top:14px"></div>
+      <button class="btn ghost" id="addQ">＋ เพิ่มข้อ</button>
+      <p class="tiny">เลือกวงกลมหน้าตัวเลือกเพื่อกำหนดเฉลย • ไม่เลือก = โหวต • ตัวเลือก 2–8 ข้อ • แก้แล้วกด “รีเซ็ต” เพื่อส่งโจทย์ที่แก้ให้นักเรียน</p>
+      <p id="parseInfo" class="muted"></p>
+    </details>
+  </section>
+</main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script type="module">
 import { db, fs, ensureUser, LETTERS, esc, sfx } from "./shared.js";
 const $ = (id) => document.getElementById(id);
-const show = (id) => ["setup","lobby","play","end"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
 const showErr = (m) => { $("err").textContent = m; $("err").classList.remove("hidden"); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const paintMute = () => ($("mute").textContent = sfx.muted ? "🔇 ปิดเสียง" : "🔊 เสียง");
@@ -71,9 +64,11 @@ $("mute").onclick = () => { sfx.setMuted(!sfx.muted); paintMute(); sfx.unlock();
 /* ---------------- ตัวแก้โจทย์ ---------------- */
 const blank = () => ({ text: "", opts: ["", "", "", ""], ans: -1 });
 let Q;
-try { Q = JSON.parse(localStorage.getItem("liveQuizDraft2")); } catch (e) {}
-if (!Array.isArray(Q) || !Q.length) Q = [{ text: "ข้อใดคือหน่วย SI ของแรง?", opts: ["จูล", "นิวตัน", "วัตต์", "พาสคัล"], ans: 1 }];
-
+try { Q = JSON.parse(localStorage.getItem("liveQuizDraft3")); } catch (e) {}
+if (!Array.isArray(Q) || !Q.length) Q = [
+  { text: "ข้อใดคือหน่วย SI ของแรง?", opts: ["จูล", "นิวตัน", "วัตต์", "พาสคัล"], ans: 1 },
+  { text: "น้ำเดือดที่กี่องศาเซลเซียส (1 บรรยากาศ)?", opts: ["50", "80", "100", "120"], ans: 2 },
+];
 function renderEditor() {
   $("editor").innerHTML = Q.map((q, qi) => `
     <div class="qcard" data-q="${qi}">
@@ -85,16 +80,15 @@ function renderEditor() {
       <div class="row" style="margin-top:6px">${q.opts.length < 8 ? `<button class="btn sm ghost" data-act="addo">＋ เพิ่มตัวเลือก</button>` : ""}
       ${q.ans >= 0 ? `<button class="btn sm ghost" data-act="noans">ล้างเฉลย (ทำเป็นโหวต)</button>` : ""}</div>
     </div>`).join("");
-  refreshInfo();
+  refreshInfo(); renderPills();
 }
 $("editor").addEventListener("input", (e) => {
   const t = e.target, qi = +t.closest(".qcard").dataset.q, f = t.dataset.f;
-  if (f === "text") Q[qi].text = t.value;
-  else if (f === "opt") Q[qi].opts[+t.dataset.o] = t.value;
+  if (f === "text") Q[qi].text = t.value; else if (f === "opt") Q[qi].opts[+t.dataset.o] = t.value;
   refreshInfo();
 });
 $("editor").addEventListener("change", (e) => {
-  if (e.target.dataset.f === "ans") { Q[+e.target.closest(".qcard").dataset.q].ans = +e.target.dataset.o; refreshInfo(); renderEditor(); }
+  if (e.target.dataset.f === "ans") { Q[+e.target.closest(".qcard").dataset.q].ans = +e.target.dataset.o; renderEditor(); }
 });
 $("editor").addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -106,178 +100,137 @@ $("editor").addEventListener("click", (e) => {
   renderEditor();
 });
 $("addQ").onclick = () => { Q.push(blank()); renderEditor(); };
-function problems() {
-  return Q.map((q, i) => (!q.text.trim() || q.opts.some((o) => !o.trim()) ? i + 1 : 0)).filter(Boolean);
-}
+const problems = () => Q.map((q, i) => (!q.text.trim() || q.opts.some((o) => !o.trim()) ? i + 1 : 0)).filter(Boolean);
 function refreshInfo() {
   const bad = problems();
   $("parseInfo").textContent = bad.length ? `⚠️ ข้อที่ยังกรอกไม่ครบ: ${bad.join(", ")}` : `✅ พร้อม ${Q.length} ข้อ`;
-  localStorage.setItem("liveQuizDraft2", JSON.stringify(Q));
+  localStorage.setItem("liveQuizDraft3", JSON.stringify(Q));
 }
-renderEditor();
 
-/* ---------------- สร้างห้อง ---------------- */
-let user, code, room, questions = [], secs = 20, players = {}, ansDocs = [], unsubA = null, tick = null, revealed = false, rankTimer = null;
+/* ---------------- ควบคุมห้องเดียว (liveQuiz/state) ---------------- */
+const stRef = fs.doc(db, "liveQuiz", "state");
+const ansCol = fs.collection(db, "liveQuiz", "state", "answers");
+let user, st = null, ansDocs = [], unsubAns = null, subRound = -1, busy = false, animating = false;
+const cur = () => (st && st.qIndex >= 0 ? Q[st.qIndex] : null);
 
-$("create").onclick = async () => {
+(async () => {
   try {
-    if (problems().length) return showErr("ยังกรอกโจทย์/ตัวเลือกไม่ครบ ดูข้อความใต้ตัวแก้โจทย์");
-    questions = Q.map((q) => ({ text: q.text.trim(), choices: q.opts.map((o) => o.trim()), ans: q.ans }));
-    secs = Math.max(5, Math.min(300, +$("secs").value || 20));
-    sfx.unlock(); $("create").disabled = true; $("err").classList.add("hidden");
     user = await ensureUser();
-    for (let i = 0; i < 8; i++) {
-      code = String(Math.floor(10000 + Math.random() * 90000));
-      if (!(await fs.getDoc(fs.doc(db, "liveRooms", code))).exists()) break;
+    const snap = await fs.getDoc(stRef);
+    if (!snap.exists()) await fs.setDoc(stRef, { hostUid: user.uid, round: 0, qIndex: -1, status: "idle", q: null, result: null, hbAt: fs.serverTimestamp() });
+    else if (snap.data().hostUid !== user.uid) {
+      try { await fs.updateDoc(stRef, { hostUid: user.uid, hbAt: fs.serverTimestamp() }); }
+      catch (e) { throw new Error("มีหน้าครูอีกเครื่องกำลังควบคุมอยู่ (ถ้าเครื่องนั้นปิดไปแล้ว รอประมาณ 10 นาทีแล้วรีเฟรชหน้านี้เพื่อรับช่วงต่อ)"); }
     }
-    await fs.setDoc(fs.doc(db, "liveRooms", code), {
-      hostUid: user.uid, title: $("title").value.trim() || "Live Quiz", status: "lobby",
-      qIndex: -1, qCount: questions.length, secs, createdAt: fs.serverTimestamp(), result: null, q: null,
-    });
-    await fs.setDoc(fs.doc(db, "liveRooms", code, "secret", "key"), { answers: questions.map((q) => q.ans) });
-    enterLobby();
-  } catch (e) { $("create").disabled = false; showErr("สร้างห้องไม่สำเร็จ: " + (e.message || e.code)); }
-};
+    setInterval(() => fs.updateDoc(stRef, { hbAt: fs.serverTimestamp() }).catch(() => {}), 60000);
+    const url = location.href.replace(/host\.html.*$/, "play.html");
+    $("joinUrl").textContent = url; new QRCode($("qr"), { text: url, width: 250, height: 250 });
+    $("loading").classList.add("hidden"); $("main").classList.remove("hidden"); renderEditor();
+    fs.onSnapshot(stRef, (d) => { st = d.data(); onState(); });
+  } catch (e) { $("loading").classList.add("hidden"); showErr(e.message || e.code); }
+})();
 
-function enterLobby() {
-  show("lobby");
-  const base = location.href.replace(/host\.html.*$/, "play.html");
-  $("code").textContent = code; $("joinUrl").textContent = base.replace(/^https?:\/\//, "");
-  new QRCode($("qr"), { text: `${base}?room=${code}`, width: 240, height: 240 });
-  let first = true, prev = 0;
-  fs.onSnapshot(fs.collection(db, "liveRooms", code, "players"), (snap) => {
-    players = {}; snap.forEach((d) => (players[d.id] = d.data()));
-    const list = Object.values(players);
-    if (!first && list.length > prev) sfx.join(); first = false; prev = list.length;
-    $("pc").textContent = list.length; $("start").disabled = list.length === 0;
-    $("names").textContent = list.map((p) => p.name).join(" • ");
-  });
-  fs.onSnapshot(fs.doc(db, "liveRooms", code), (d) => { room = d.data(); });
+function onState() {
+  if (st.round !== subRound) { // ขึ้นรอบใหม่ → ฟังคำตอบของรอบนี้
+    subRound = st.round; ansDocs = []; if (unsubAns) unsubAns();
+    unsubAns = fs.onSnapshot(fs.query(ansCol, fs.where("round", "==", st.round)), (s) => { ansDocs = s.docs.map((d) => d.data()); $("cnt").textContent = ansDocs.length; });
+    $("cnt").textContent = 0;
+  }
+  if (animating) return;
+  const q = st.q;
+  $("qno").textContent = st.qIndex >= 0 ? `ข้อ ${st.qIndex + 1} / ${Q.length}` : "ยังไม่เริ่ม";
+  $("qtext").textContent = q ? q.text : "กดเลือกข้อด้านล่างเพื่อเริ่ม";
+  $("choices").innerHTML = q ? q.choices.map((c, k) => `<div class="choice ${st.status === "reveal" && st.result ? (k === st.result.correct ? "right" : "dimmed") : ""}"><b>${LETTERS[k]}</b><span>${esc(c)}</span></div>`).join("") : "";
+  $("stat").textContent = { idle: "", open: "🟢 เปิดรับคำตอบ", counting: "🥁 กำลังประมวลผล", reveal: "✅ เฉลยแล้ว" }[st.status] || "";
+  $("reveal").disabled = st.status !== "open"; $("reset").disabled = st.qIndex < 0;
+  if (st.status === "open") $("resultBox").classList.add("hidden");
+  renderPills();
 }
-$("start").onclick = () => { sfx.go(); goQuestion(0); };
-$("next").onclick = () => (room.qIndex + 1 >= questions.length ? finish() : goQuestion(room.qIndex + 1));
+function renderPills() {
+  $("pills").innerHTML = Q.map((q, i) => `<button class="btn sm ${st && st.qIndex === i ? "" : "ghost"}" data-i="${i}">${i + 1}</button>`).join("");
+}
+$("pills").onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) publish(+b.dataset.i); };
+$("prev").onclick = () => publish(Math.max(0, (st?.qIndex ?? 0) - 1));
+$("next").onclick = () => publish(Math.min(Q.length - 1, (st?.qIndex ?? -1) + 1));
+$("reset").onclick = () => publish(st.qIndex);
 $("reveal").onclick = () => reveal();
 
-/* ---------------- ถามทีละข้อ ---------------- */
-async function goQuestion(i) {
-  const q = questions[i];
-  revealed = false; ansDocs = [];
-  const endsAt = Date.now() + secs * 1000;
-  await fs.updateDoc(fs.doc(db, "liveRooms", code), {
-    status: "question", qIndex: i, qEndsAt: endsAt, qStartedAt: fs.serverTimestamp(), result: null,
-    q: { text: q.text, choices: q.choices, secs },
-  });
-  show("play");
-  $("qno").textContent = `ข้อ ${i + 1} / ${questions.length}`; $("qtext").textContent = q.text;
-  $("choices").classList.remove("hidden");
-  $("choices").innerHTML = q.choices.map((c, k) => `<div class="choice"><b>${LETTERS[k]}</b><span>${esc(c)}</span></div>`).join("");
-  $("resultBox").classList.add("hidden"); $("lbBox").classList.add("hidden");
-  $("next").classList.add("hidden"); $("reveal").classList.remove("hidden"); $("reveal").disabled = false;
-  $("answered").textContent = "ตอบแล้ว 0/" + Object.keys(players).length;
-  if (unsubA) unsubA();
-  unsubA = fs.onSnapshot(fs.query(fs.collection(db, "liveRooms", code, "answers"), fs.where("q", "==", i)), (snap) => {
-    ansDocs = snap.docs.map((d) => ({ ref: d.ref, ...d.data() }));
-    $("answered").textContent = `ตอบแล้ว ${ansDocs.length}/${Object.keys(players).length}`;
-    if (!revealed) { clearTimeout(rankTimer); rankTimer = setTimeout(assignRanks, 150); }
-    if (!revealed && Object.keys(players).length && ansDocs.length >= Object.keys(players).length) setTimeout(reveal, 900);
-  });
-  clearInterval(tick);
-  tick = setInterval(() => {
-    const left = Math.max(0, (endsAt - Date.now()) / 1000);
-    $("timer").textContent = Math.ceil(left); $("timer").classList.toggle("low", left <= 5);
-    $("barfill").style.width = (left / secs) * 100 + "%";
-    if (left <= 5 && left > 0 && Math.ceil(left) !== tick.last) { tick.last = Math.ceil(left); sfx.tick(1 - left / 5); }
-    if (left <= 0 && !revealed) { clearInterval(tick); setTimeout(reveal, 1500); }
-  }, 200);
+// เปลี่ยนข้อ/รีเซ็ต = ขึ้นรอบใหม่ (round+1) → คำตอบเก่าถูกล้าง นักเรียนทุกคนตอบใหม่ได้
+async function publish(i) {
+  if (busy || animating) return;
+  if (problems().length) return showErr("ยังกรอกโจทย์/ตัวเลือกไม่ครบ เปิด “แก้ไขโจทย์” ดูข้อที่ต้องแก้");
+  $("err").classList.add("hidden"); busy = true; sfx.unlock();
+  try {
+    const q = Q[i], round = (st?.round || 0) + 1;
+    await fs.updateDoc(stRef, {
+      round, qIndex: i, status: "open", result: null, openedAt: fs.serverTimestamp(), hbAt: fs.serverTimestamp(),
+      q: { text: q.text.trim(), choices: q.opts.map((o) => o.trim()) },
+    });
+    sfx.go(); cleanup(round);
+  } catch (e) { showErr("ส่งโจทย์ไม่สำเร็จ: " + (e.message || e.code)); }
+  busy = false;
 }
-
-// จัดอันดับ "ในแต่ละตัวเลือก" ตามเวลาเซิร์ฟเวอร์ แล้วเขียนกลับให้นักเรียนเห็นทันที
-function assignRanks() {
-  const by = {};
-  ansDocs.filter((a) => a.t).forEach((a) => (by[a.choice] ||= []).push(a));
-  Object.values(by).forEach((list) => {
-    list.sort((a, b) => a.t.toMillis() - b.t.toMillis());
-    list.forEach((a, i) => { if (a.rank !== i + 1) { a.rank = i + 1; fs.updateDoc(a.ref, { rank: i + 1 }).catch(() => {}); } });
-  });
+async function cleanup(round) { // ลบคำตอบของรอบเก่าทิ้ง (ทำเบื้องหลัง)
+  try {
+    for (;;) {
+      const s = await fs.getDocs(fs.query(ansCol, fs.where("round", "<", round), fs.limit(400)));
+      if (s.empty) break;
+      const b = fs.writeBatch(db); s.docs.forEach((d) => b.delete(d.ref)); await b.commit();
+    }
+  } catch (e) { console.warn("cleanup", e); }
 }
 
 /* ---------------- ประมวลผล (เอฟเฟกต์ลุ้น) ---------------- */
 async function reveal() {
-  if (revealed) return; revealed = true; clearInterval(tick); clearTimeout(rankTimer);
-  $("reveal").disabled = true; $("timer").textContent = "0";
+  if (!st || st.status !== "open" || animating) return;
+  animating = true; $("reveal").disabled = true; $("reset").disabled = true;
   try {
-    const i = room.qIndex, q = questions[i], n = q.choices.length, hasAns = q.ans >= 0;
-    const start = room.qStartedAt.toMillis(), end = room.qEndsAt + 2500;
-    const valids = ansDocs.filter((a) => a.t && a.t.toMillis() <= end && players[a.uid]).sort((a, b) => a.t.toMillis() - b.t.toMillis());
-    const dist = Array(n).fill(0), firsts = Array.from({ length: n }, () => []);
-    valids.forEach((a) => { dist[a.choice]++; if (firsts[a.choice].length < 3) firsts[a.choice].push({ name: players[a.uid].name, ms: a.t.toMillis() - start }); });
-    const gain = {};
-    if (hasAns) for (const a of valids) if (a.choice === q.ans) {
-      const ms = Math.max(0, a.t.toMillis() - start);
-      gain[a.uid] = Math.round(1000 * (1 - 0.5 * Math.min(1, ms / (secs * 1000))));
-    }
-    const scores = {};
-    for (const [uid, p] of Object.entries(players)) scores[uid] = (p.score || 0) + (gain[uid] || 0);
-    const order = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
-    const top = order.slice(0, 10).map((uid) => ({ name: players[uid].name, score: scores[uid] }));
-
-    await fs.updateDoc(fs.doc(db, "liveRooms", code), { status: "counting" }); // มือถือนักเรียนขึ้น "ลุ้น..."
+    const i = st.qIndex, round = st.round, q = Q[i], n = q.opts.length, hasAns = q.ans >= 0;
+    await fs.updateDoc(stRef, { status: "counting", hbAt: fs.serverTimestamp() }); // ปิดรับ + นักเรียนขึ้น "ลุ้น…"
+    await sleep(700);
+    const s = await fs.getDocs(fs.query(ansCol, fs.where("round", "==", round)));
+    const dist = Array(n).fill(0), fast = Array(n).fill(null), open = st.openedAt ? st.openedAt.toMillis() : 0;
+    s.forEach((d) => { const a = d.data(); if (a.choice >= n) return; dist[a.choice]++;
+      const ms = a.t.toMillis() - open; if (fast[a.choice] === null || ms < fast[a.choice]) fast[a.choice] = ms; });
+    const total = dist.reduce((x, y) => x + y, 0), mx = Math.max(1, ...dist);
     $("choices").classList.add("hidden"); $("resultBox").classList.remove("hidden");
-    const mx = Math.max(1, ...dist);
-    $("stage").innerHTML = q.choices.map((c, k) => `<div class="col" id="col${k}"><div class="num" id="num${k}">?</div>
+    $("stage").innerHTML = q.opts.map((c, k) => `<div class="col" id="col${k}"><div class="num" id="num${k}">?</div>
       <div class="tube"><div class="fill" id="fill${k}"></div></div><div class="lab">${LETTERS[k]}</div>
       <div class="otxt">${esc(c)}</div><div class="firsts" id="fs${k}"></div></div>`).join("");
     $("drum").textContent = "🥁 กำลังประมวลผล…"; $("stage").classList.add("shake");
     sfx.roll(2300); await sleep(2500); $("stage").classList.remove("shake");
-
     for (let k = 0; k < n; k++) {
       $(`col${k}`).classList.add("on"); $("drum").textContent = `ตัวเลือก ${LETTERS[k]} …`;
-      const dur = 700 + Math.min(dist[k], 30) * 70, t0 = performance.now(); let lastShown = -1;
+      const dur = 700 + Math.min(dist[k], 40) * 60, t0 = performance.now(); let last = -1;
       await new Promise((res) => {
         const step = (now) => {
-          const p = Math.min(1, (now - t0) / dur), ease = 1 - Math.pow(1 - p, 2.2), val = Math.round(dist[k] * ease);
-          $(`num${k}`).textContent = val; $(`fill${k}`).style.height = (dist[k] / mx) * ease * 100 + "%";
-          if (val !== lastShown) { lastShown = val; if (val > 0) sfx.tick(p); }
+          const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 2.2), v = Math.round(dist[k] * e);
+          $(`num${k}`).textContent = v; $(`fill${k}`).style.height = (dist[k] / mx) * e * 100 + "%";
+          if (v !== last) { last = v; if (v > 0) sfx.tick(p); }
           p < 1 ? requestAnimationFrame(step) : res();
         };
         requestAnimationFrame(step);
       });
       $(`num${k}`).textContent = dist[k]; sfx.pop();
-      $(`fs${k}`).innerHTML = firsts[k].length ? "⚡ เร็วสุด<br>" + firsts[k].map((f, r) => `${r + 1}. ${esc(f.name)}`).join("<br>") : "";
+      $(`fs${k}`).innerHTML = fast[k] !== null ? `⚡ เร็วสุด<br>${Math.max(0, fast[k] / 1000).toFixed(2)} วิ` : "";
       $(`col${k}`).classList.remove("on"); await sleep(550);
     }
     if (hasAns) {
       $("drum").textContent = "คำตอบที่ถูกคือ…"; sfx.roll(1400); await sleep(1700);
       for (let k = 0; k < n; k++) $(`col${k}`).classList.add(k === q.ans ? "right" : "dim");
-      $("drum").textContent = `✅ ข้อ ${LETTERS[q.ans]} — ${q.choices[q.ans]}`; sfx.fanfare(); confetti();
-    } else $("drum").textContent = "📊 ผลโหวต";
-
-    const batch = fs.writeBatch(db);
-    order.forEach((uid, r) => batch.update(fs.doc(db, "liveRooms", code, "players", uid),
-      { score: scores[uid], rank: r + 1, lastPts: gain[uid] || 0, lastCorrect: !!gain[uid], lastQ: i }));
-    batch.update(fs.doc(db, "liveRooms", code), {
-      status: "reveal", result: { q: i, correct: q.ans, dist, top, total: order.length, answered: valids.length },
-    });
-    await batch.commit();
-    $("lbBox").classList.remove("hidden");
-    $("top").innerHTML = top.map((t, k) => `<tr><td>${k < 3 ? ["🥇","🥈","🥉"][k] : k + 1}</td><td>${esc(t.name)}</td><td>${t.score}</td></tr>`).join("");
-    $("next").textContent = i + 1 >= questions.length ? "สรุปผล" : "ข้อต่อไป";
-    $("next").classList.remove("hidden"); $("reveal").classList.add("hidden");
-  } catch (e) { revealed = false; $("reveal").disabled = false; showErr("ประมวลผลไม่สำเร็จ: " + (e.message || e.code)); }
+      $("drum").textContent = `✅ ข้อ ${LETTERS[q.ans]} — ${q.opts[q.ans]}`; sfx.fanfare(); confetti();
+    } else $("drum").textContent = `📊 ผลโหวต (${total} คน)`;
+    await fs.updateDoc(stRef, { status: "reveal", result: { round, correct: q.ans, dist, total }, hbAt: fs.serverTimestamp() });
+  } catch (e) { showErr("ประมวลผลไม่สำเร็จ: " + (e.message || e.code)); }
+  animating = false; $("choices").classList.remove("hidden"); onState();
+  $("resultBox").classList.toggle("hidden", !(st && st.status === "reveal"));
 }
 function confetti() {
-  const E = ["🎉", "✨", "🎊", "⭐", "🟡"];
+  const E = ["🎉", "✨", "🎊", "⭐"];
   for (let i = 0; i < 40; i++) {
     const s = document.createElement("span"); s.className = "conf"; s.textContent = E[i % E.length];
     s.style.left = Math.random() * 100 + "vw"; s.style.animationDuration = 2 + Math.random() * 2.5 + "s"; s.style.animationDelay = Math.random() * 0.6 + "s";
     document.body.appendChild(s); setTimeout(() => s.remove(), 5500);
   }
-}
-
-async function finish() {
-  await fs.updateDoc(fs.doc(db, "liveRooms", code), { status: "end", q: null });
-  const list = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
-  show("end"); sfx.fanfare(); confetti();
-  $("final").innerHTML = list.map((p, k) => `<tr><td>${k < 3 ? ["🥇","🥈","🥉"][k] : k + 1}</td><td>${esc(p.name)}</td><td>${p.score || 0}</td></tr>`).join("");
 }
 </script></body></html>

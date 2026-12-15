@@ -66,3 +66,12 @@ button.choice:active{transform:scale(.98)}
 .conf{position:fixed;top:-30px;font-size:26px;pointer-events:none;z-index:50;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
 .rankbox{font-size:24px;font-weight:600;color:var(--blue-d);background:var(--gold-s);border-radius:14px;padding:14px;margin-top:12px;text-align:center}
+/* ---------- บัตรคิว ---------- */
+.ticket{margin:14px auto 4px;max-width:340px;background:linear-gradient(180deg,#fff7e0,#ffe9ad);border:3px dashed #c98a14;border-radius:18px;padding:14px 18px;text-align:center;position:relative;box-shadow:0 6px 18px rgba(150,100,10,.25);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:22px;height:22px;background:var(--bg);border-radius:50%;margin-top:-11px}
+.ticket::before{left:-13px}.ticket::after{right:-13px}
+.tk-top{font-weight:600;color:#7a5200;letter-spacing:.04em}
+.tk-num{font-size:104px;font-weight:700;line-height:1.05;color:#b36b00;font-variant-numeric:tabular-nums}
+.tk-sub{font-size:15px;color:#6b4a00}
+@keyframes pop{from{transform:scale(.5) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.choice:disabled{cursor:default}.choice.dimmed{opacity:.45}
