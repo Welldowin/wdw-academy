@@ -13,7 +13,8 @@ const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const MOCK = IS_LOCAL && params.get("mock") === "1";
 
 // แสดงเศษส่วน a/b เป็นเศษส่วนซ้อน (ส่วนติดลบเขียน a/(−b))
-const fmt = (s) => String(s).replace(/(−?)(\d+)\/(\(−\d+\)|\d+)/g,
+// และ a^{n} เป็นเลขยกกำลัง (ตัวยก)
+const fmt = (s) => String(s).replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>").replace(/(−?)(\d+)\/(\(−\d+\)|\d+)/g,
   (m, sg, n, d) => `${sg}<span class="frac"><span>${n}</span><span>${d.replace(/[()]/g, "")}</span></span>`);
 
 // ---------- เวลาไทย ----------
@@ -185,7 +186,7 @@ function openQuest(day) {
         let cls = "choice";
         if (graded) { if (k === q.answer) cls += " right"; else if (picks[i] === k) cls += " wrong"; }
         else if (picks[i] === k) cls += " sel";
-        h += `<button class="${cls}" data-q="${i}" data-k="${k}" ${graded ? "disabled" : ""}>${fmt(ch)}</button>`;
+        h += `<button class="${cls}" data-q="${i}" data-k="${k}" ${graded ? "disabled" : ""}><span class="ct">${fmt(ch)}</span></button>`;
       });
       if (graded) h += `<p class="why">💡 ${fmt(q.why || "")}</p>`;
       h += `</div>`;

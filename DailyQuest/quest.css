@@ -133,3 +133,7 @@ body {
 /* เลขข้อ: ป้ายสีน้ำเงินแยกจากตัวโจทย์ */
 .qno { display: inline-block; margin-bottom: 8px; padding: 2px 14px; border-radius: 99px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 600; letter-spacing: .02em; }
 .q p { margin-top: 0; }
+
+/* เลขยกกำลัง */
+sup { font-size: .72em; line-height: 0; vertical-align: super; margin-left: 1px; }
+.choice .ct { min-width: 0; }
