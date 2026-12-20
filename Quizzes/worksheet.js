@@ -285,7 +285,7 @@ function figure(f) {
   if (!f) return "";
   const map = {
     line: figLine, right: figRight, square: figSquare, float: figFloat, hang: figHang, electroscope: figElectroscope, pith: figPith,
-    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv
+    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv, bp: figBp, soln: figSoln, circ: figCirc, lens: figLens, buoy: figBuoy, pulley: figPulley, lever: figLever, vt: figVt, cliff: figCliff
   };
   return `<div class="fig-wrap">${map[f.kind](f)}</div>`;
 }
@@ -1191,6 +1191,326 @@ function figPerp() {
   return `<svg class="fig" viewBox="0 0 480 230" role="img">${s}</svg>`;
 }
 
+/* ============================== ใบงาน m3-entrance พาร์ท 2 : รูปประกอบ · เครื่องจำลอง · ข้ออัตนัย ============================== */
+const wireA = 'stroke="#5b52a8" stroke-width="2.4" fill="none" stroke-linecap="round"';
+
+/* ---------- กราฟการให้ความร้อน (จุดเดือด) ---------- */
+function figBp(f) {
+  const x0 = 70, y0 = 232, pw = 440, ph = 188, tm = f.tmax || 14, Tm = f.Tmax || 100;
+  const X = (t) => x0 + (t / tm) * pw, Y = (T) => y0 - (T / Tm) * ph;
+  let s = "";
+  for (let T = 20; T <= Tm; T += 20) s += `<line x1="${x0}" y1="${Y(T)}" x2="${x0 + pw}" y2="${Y(T)}" stroke="#ece8fb" stroke-width="1"/><line class="dim" x1="${x0 - 5}" y1="${Y(T)}" x2="${x0}" y2="${Y(T)}"/><text x="${x0 - 9}" y="${Y(T) + 4}" text-anchor="end" font-size="12">${T}</text>`;
+  for (let t = 0; t <= tm; t += 2) s += `<line class="dim" x1="${X(t)}" y1="${y0}" x2="${X(t)}" y2="${y0 + 5}"/><text x="${X(t)}" y="${y0 + 20}" text-anchor="middle" font-size="12">${t}</text>`;
+  s += `<line class="solid" x1="${x0}" y1="${y0}" x2="${x0 + pw + 10}" y2="${y0}"/><line class="solid" x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - ph - 12}"/>`;
+  s += `<text x="${x0 + pw / 2}" y="${y0 + 42}" text-anchor="middle" font-size="13">เวลา (นาที)</text><text x="20" y="${y0 - ph / 2}" transform="rotate(-90 20 ${y0 - ph / 2})" text-anchor="middle" font-size="13">อุณหภูมิ (°C)</text>`;
+  f.curves.forEach((c) => {
+    s += `<polyline points="${c.pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="none" stroke="${c.color}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const e = c.pts[c.pts.length - 1];
+    s += `<text x="${X(e[0]) + 8}" y="${Y(e[1]) + 4 + (c.dy || 0)}" font-size="14" font-weight="700" style="fill:${c.color}">${esc(c.name)}</text>`;
+  });
+  return `<svg class="fig" viewBox="0 0 560 280" role="img">${s}</svg>`;
+}
+
+/* ---------- บีกเกอร์สารละลาย พร้อมข้อมูลกำกับ ---------- */
+function figSoln(f) {
+  let s = `<path d="M52 40 L58 210 L212 210 L218 40" fill="none" stroke="#5b52a8" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s += `<polygon points="55,92 215,92 212,210 58,210" fill="${f.color || "#bfe3ff"}" opacity=".85"/>`;
+  [[85, 190], [112, 198], [140, 188], [168, 196], [100, 170], [150, 172]].forEach((p) => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" opacity=".9"/>`; });
+  s += `<text x="135" y="232" text-anchor="middle" font-size="13" style="fill:#6f68b0">${esc(f.title || "")}</text>`;
+  f.lines.forEach((l, i) => { s += `<text x="250" y="${78 + i * 34}" font-size="17" font-weight="600">${esc(l)}</text>`; });
+  return `<svg class="fig" viewBox="0 0 540 244" role="img">${s}</svg>`;
+}
+
+/* ---------- วงจรไฟฟ้า (ต้นไม้ของการต่อ: {r} · {s:[…]} อนุกรม · {p:[…]} ขนาน) ---------- */
+function netBox(n) {
+  if (n.r !== undefined) {
+    return {
+      w: 84, h: 44, cy: 29,
+      draw: (x, y) => `<path d="M${x} ${y + 29} H${x + 18} M${x + 66} ${y + 29} H${x + 84}" ${wireA}/>
+        <rect x="${x + 18}" y="${y + 17}" width="48" height="24" rx="4" fill="#fff4d6" stroke="#e08600" stroke-width="2.2"/>
+        <text x="${x + 42}" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="600">${n.r} Ω</text>
+        ${n.n ? `<text x="${x + 42}" y="${y + 11}" text-anchor="middle" font-size="13" style="fill:#6f68b0">${esc(n.n)}</text>` : ""}`
+    };
+  }
+  if (n.s) {
+    const ch = n.s.map(netBox), cy = Math.max(...ch.map((c) => c.cy)), below = Math.max(...ch.map((c) => c.h - c.cy));
+    const w = ch.reduce((a, c) => a + c.w, 0);
+    return { w, h: cy + below, cy, draw: (x, y) => { let o = 0, s = ""; ch.forEach((c) => { s += c.draw(x + o, y + cy - c.cy); o += c.w; }); return s; } };
+  }
+  const ch = n.p.map(netBox), PAD = 14, GAP = 8, w = Math.max(...ch.map((c) => c.w)) + 2 * PAD;
+  const ys = []; let yy = 0;
+  ch.forEach((c) => { ys.push(yy); yy += c.h + GAP; });
+  const h = yy - GAP, y1 = ys[0] + ch[0].cy, y2 = ys[ch.length - 1] + ch[ch.length - 1].cy;
+  return {
+    w, h, cy: (y1 + y2) / 2,
+    draw: (x, y) => {
+      let s = `<path d="M${x} ${y + y1} V${y + y2} M${x + w} ${y + y1} V${y + y2}" ${wireA}/>`;
+      ch.forEach((c, i) => {
+        const cyy = y + ys[i] + c.cy;
+        s += c.draw(x + PAD, y + ys[i]) + `<path d="M${x} ${cyy} H${x + PAD} M${x + PAD + c.w} ${cyy} H${x + w}" ${wireA}/>`;
+        s += `<circle cx="${x}" cy="${cyy}" r="3.4" fill="#5b52a8"/><circle cx="${x + w}" cy="${cyy}" r="3.4" fill="#5b52a8"/>`;
+      });
+      return s;
+    }
+  };
+}
+const netR = (n) => (n.r !== undefined ? n.r : n.s ? n.s.reduce((a, c) => a + netR(c), 0) : 1 / n.p.reduce((a, c) => a + 1 / netR(c), 0));
+function figCirc(f) {
+  const net = netBox(f.net), nx = 124, ny = 22, ncy = ny + net.cy;
+  const xL = 30, xR = nx + net.w + 46, yB = ny + net.h + 46, bx = (xL + xR) / 2, ax = (nx + xL) / 2;
+  let s = "";
+  if (f.meter === "A") {
+    s += `<path d="M${nx} ${ncy} H${ax + 17} M${ax - 17} ${ncy} H${xL} V${yB} H${bx - 7} M${bx + 7} ${yB} H${xR} V${ncy} H${nx + net.w}" ${wireA}/>`;
+    s += `<circle cx="${ax}" cy="${ncy}" r="16" fill="#fff" stroke="#2f80ff" stroke-width="2.6"/><text x="${ax}" y="${ncy + 5}" text-anchor="middle" font-size="16" font-weight="700" style="fill:#1b5bd1">A</text>`;
+  } else {
+    s += `<path d="M${nx} ${ncy} H${xL} V${yB} H${bx - 7} M${bx + 7} ${yB} H${xR} V${ncy} H${nx + net.w}" ${wireA}/>`;
+  }
+  s += net.draw(nx, ny);
+  s += `<line x1="${bx - 7}" y1="${yB - 18}" x2="${bx - 7}" y2="${yB + 18}" stroke="#26214d" stroke-width="4"/><line x1="${bx + 7}" y1="${yB - 10}" x2="${bx + 7}" y2="${yB + 10}" stroke="#26214d" stroke-width="4"/>`;
+  s += `<text x="${bx - 20}" y="${yB - 12}" text-anchor="middle" font-size="15" font-weight="700" style="fill:#e23b57">+</text><text x="${bx + 20}" y="${yB - 12}" text-anchor="middle" font-size="15" font-weight="700" style="fill:#2f7de0">−</text>`;
+  s += `<text x="${bx}" y="${yB + 38}" text-anchor="middle" font-size="16" font-weight="700" style="fill:#e08600">${f.V} V</text>`;
+  return `<svg class="fig" viewBox="0 0 ${xR + 36} ${yB + 50}" role="img">${s}</svg>`;
+}
+
+/* ---------- เลนส์นูน ---------- */
+function figLens(f) {
+  const cx = 300, ay = 150, sc = Math.min(6, 240 / Math.max(f.u, 2 * f.f)), ox = cx - f.u * sc;
+  let s = `<line class="solid" x1="20" y1="${ay}" x2="580" y2="${ay}"/>`;
+  s += `<path d="M${cx} 52 Q${cx + 24} ${ay} ${cx} 248 Q${cx - 24} ${ay} ${cx} 52 Z" fill="rgba(77,163,255,.25)" stroke="#2f80ff" stroke-width="2.4"/>`;
+  s += `<polygon points="${cx},48 ${cx - 7},62 ${cx + 7},62" fill="#2f80ff"/><polygon points="${cx},252 ${cx - 7},238 ${cx + 7},238" fill="#2f80ff"/>`;
+  [-2, -1, 1, 2].forEach((k) => {
+    const x = cx + k * f.f * sc;
+    s += `<line class="dim" x1="${x}" y1="${ay - 6}" x2="${x}" y2="${ay + 6}"/><text x="${x}" y="${ay + 24}" text-anchor="middle" font-size="14" font-weight="600" style="fill:#6f68b0">${Math.abs(k) === 1 ? "F" : "2F"}</text>`;
+  });
+  s += `<line x1="${ox}" y1="${ay}" x2="${ox}" y2="${ay - 72}" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round"/><polygon points="${ox},${ay - 84} ${ox - 8},${ay - 68} ${ox + 8},${ay - 68}" fill="#ff8a1f"/>`;
+  s += `<text x="${ox}" y="${ay - 94}" text-anchor="middle" font-size="14" font-weight="600">วัตถุ</text>`;
+  s += dimH(ox, cx, ay + 70, `${f.u} cm`);
+  s += `<text x="${cx}" y="34" text-anchor="middle" font-size="14" style="fill:#1b5bd1">เลนส์นูน ความยาวโฟกัส f = ${f.f} cm</text>`;
+  return `<svg class="fig" viewBox="0 0 600 272" role="img">${s}</svg>`;
+}
+
+/* ---------- เครื่องชั่งสปริง + แรงลอยตัว ---------- */
+function buoyPanel(x, reading, water, size, cap, hl) {
+  const top = water ? 156 : 112;
+  let s = "";
+  if (water) s += `<polygon points="${x + 14},128 ${x + 166},128 ${x + 162},262 ${x + 18},262" fill="#bfe3ff" opacity=".8"/><path d="M${x + 10} 112 L${x + 18} 262 H${x + 162} L${x + 170} 112" fill="none" stroke="#5b52a8" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s += `<rect x="${x + 58}" y="14" width="64" height="54" rx="9" fill="#26214d"/><text x="${x + 90}" y="49" text-anchor="middle" font-size="18" font-weight="700" style="fill:${hl ? "#ffd166" : "#7dffb2"}">${reading}</text>`;
+  s += `<line x1="${x + 90}" y1="68" x2="${x + 90}" y2="${top}" stroke="#5b52a8" stroke-width="2.4"/>`;
+  s += `<rect x="${x + 90 - size / 2}" y="${top}" width="${size}" height="${size}" rx="4" fill="#9aa3c7" stroke="#5b52a8" stroke-width="2"/><text x="${x + 90}" y="${top + size / 2 + 5}" text-anchor="middle" font-size="13" style="fill:#fff">วัตถุ</text>`;
+  s += `<text x="${x + 90}" y="286" text-anchor="middle" font-size="14" font-weight="600">${esc(cap)}</text>`;
+  return s;
+}
+function figBuoy(f) {
+  return `<svg class="fig" viewBox="0 0 560 296" role="img">${buoyPanel(60, `${f.air} N`, false, 56, "ชั่งในอากาศ")}${buoyPanel(320, `${f.water} N`, true, 56, "ชั่งขณะจมในน้ำทั้งก้อน")}</svg>`;
+}
+
+/* ---------- รอก : วัตถุบนโต๊ะลื่น + วัตถุห้อย ---------- */
+function figPulley(f) {
+  let s = `<rect x="30" y="112" width="270" height="14" rx="3" fill="#8d86c9"/><rect x="50" y="126" width="12" height="104" fill="#b9b2e6"/>`;
+  s += `<rect x="100" y="66" width="76" height="46" rx="5" fill="#ffd9b0" stroke="#a55f00" stroke-width="2"/><text x="138" y="93" text-anchor="middle" font-size="14" font-weight="600">${f.m1} kg</text>`;
+  s += `<line x1="176" y1="86" x2="300" y2="86" stroke="#5b52a8" stroke-width="2.2"/><circle cx="300" cy="100" r="14" fill="#fff" stroke="#5b52a8" stroke-width="2.4"/><line x1="314" y1="100" x2="314" y2="170" stroke="#5b52a8" stroke-width="2.2"/>`;
+  s += `<rect x="282" y="170" width="64" height="52" rx="5" fill="#ff9fc0" stroke="#c21f3d" stroke-width="2"/><text x="314" y="201" text-anchor="middle" font-size="14" font-weight="600">${f.m2} kg</text>`;
+  s += `${arrowLine(190, 54, 262, 54)}<text x="226" y="44" text-anchor="middle" font-size="13" style="fill:#e08600">พื้นโต๊ะลื่น</text>`;
+  s += `<text x="372" y="198" font-size="13" style="fill:#6f68b0">เชือกเบา รอกลื่น</text>`;
+  return `<svg class="fig" viewBox="0 0 500 244" role="img">${s}</svg>`;
+}
+
+/* ---------- คาน/โมเมนต์ ---------- */
+function leverSvg(L, R) {
+  const px = 280, ay = 112, sc = 4;
+  let s = `<rect x="${px - 224}" y="${ay - 7}" width="448" height="14" rx="6" fill="#ffcf33" stroke="#a55f00" stroke-width="2"/>`;
+  s += `<polygon points="${px},${ay + 7} ${px - 18},${ay + 40} ${px + 18},${ay + 40}" fill="#8d86c9" stroke="#5b52a8" stroke-width="2"/><text x="${px}" y="${ay + 80}" text-anchor="middle" font-size="12" style="fill:#6f68b0">▲ จุดหมุน</text>`;
+  [[L, -1], [R, 1]].forEach(([it, dir]) => {
+    const x = px + dir * it.d * sc, unk = it.w === "?";
+    s += `<line x1="${x}" y1="${ay + 7}" x2="${x}" y2="${ay + 26}" stroke="#5b52a8" stroke-width="2.2"/>`;
+    s += `<rect x="${x - 27}" y="${ay + 26}" width="54" height="36" rx="6" fill="${unk ? "#fff0c2" : "#ffd9b0"}" stroke="${unk ? "#e08600" : "#a55f00"}" stroke-width="2.2" ${unk ? 'stroke-dasharray="5 3"' : ""}/>`;
+    s += `<text x="${x}" y="${ay + 50}" text-anchor="middle" font-size="15" font-weight="700">${it.w} N</text>`;
+    s += dimH(px, x, ay + 116, `${it.d} cm`);
+  });
+  return `<svg class="fig" viewBox="0 0 560 252" role="img">${s}</svg>`;
+}
+function figLever(f) { return leverSvg(f.left, f.right); }
+
+/* ---------- กราฟ v–t ---------- */
+function figVt(f) {
+  const x0 = 70, y0 = 224, pw = 440, ph = 176, tm = f.tmax, vm = f.vmax;
+  const X = (t) => x0 + (t / tm) * pw, Y = (v) => y0 - (v / vm) * ph;
+  let s = "";
+  for (let v = 0; v <= vm; v += f.vstep || 2) s += `<line x1="${x0}" y1="${Y(v)}" x2="${x0 + pw}" y2="${Y(v)}" stroke="#ece8fb"/><text x="${x0 - 9}" y="${Y(v) + 4}" text-anchor="end" font-size="12">${v}</text>`;
+  for (let t = 0; t <= tm; t += f.tstep || 2) s += `<line class="dim" x1="${X(t)}" y1="${y0}" x2="${X(t)}" y2="${y0 + 5}"/><text x="${X(t)}" y="${y0 + 20}" text-anchor="middle" font-size="12">${t}</text>`;
+  s += `<line class="solid" x1="${x0}" y1="${y0}" x2="${x0 + pw + 10}" y2="${y0}"/><line class="solid" x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - ph - 12}"/>`;
+  s += `<polygon points="${f.pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="rgba(108,92,231,.18)"/>`;
+  s += `<polyline points="${f.pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="none" stroke="#6c5ce7" stroke-width="3.6" stroke-linejoin="round"/>`;
+  f.pts.forEach((p) => { s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="#ff5f9e"/>`; });
+  s += `<text x="${x0 + pw / 2}" y="${y0 + 42}" text-anchor="middle" font-size="13">เวลา t (s)</text><text x="20" y="${y0 - ph / 2}" transform="rotate(-90 20 ${y0 - ph / 2})" text-anchor="middle" font-size="13">ความเร็ว v (m/s)</text>`;
+  return `<svg class="fig" viewBox="0 0 560 270" role="img">${s}</svg>`;
+}
+
+/* ---------- ก้อนหินตกจากหน้าผา ---------- */
+function figCliff(f) {
+  let s = `<polygon points="30,60 210,60 210,250 30,250" fill="#c9bfe8" stroke="#5b52a8" stroke-width="2.4"/><rect x="30" y="250" width="440" height="14" fill="#8d86c9"/>`;
+  s += `<circle cx="240" cy="46" r="12" fill="#9aa3c7" stroke="#5b52a8" stroke-width="2"/><line class="thin" x1="240" y1="60" x2="240" y2="248"/>${arrowLine(240, 110, 240, 190)}`;
+  s += `<text x="262" y="48" font-size="13" style="fill:#6f68b0">ปล่อยจากหยุดนิ่ง</text>`;
+  s += dimV(330, 60, 250, `h = ${f.h}`);
+  return `<svg class="fig" viewBox="0 0 480 280" role="img">${s}</svg>`;
+}
+
+/* ============================== เครื่องจำลองใหม่ ============================== */
+/* ---------- เตรียม/เจือจางสารละลาย (% w/v) ---------- */
+function flaskSvg(x, vol, maxV, color, l1, l2) {
+  const lv = 20 + (vol / maxV) * 70, yt = 190 - lv, xl = (y) => 38 - 34 * Math.max(0, (y - 92) / 98), xr = (y) => 62 + 34 * Math.max(0, (y - 92) / 98);
+  let s = `<polygon points="${x + xl(yt)},${yt} ${x + xr(yt)},${yt} ${x + 96},190 ${x + 4},190" fill="${color}" opacity=".85"/>`;
+  s += `<path d="M${x + 38} 56 V92 L${x + 4} 190 H${x + 96} L${x + 62} 92 V56" fill="none" stroke="#5b52a8" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s += `<text x="${x + 50}" y="40" text-anchor="middle" font-size="14" font-weight="600">${l1}</text><text x="${x + 50}" y="212" text-anchor="middle" font-size="13">${l2}</text>`;
+  return s;
+}
+function concSvg(it, st) {
+  let s = "";
+  if (it.mode === "make") {
+    s += beakerSvg(40, 120, 18, "#f4efe0", "ตัวถูกละลาย", `น้ำตาล ${st.a} g`);
+    s += `<text x="170" y="128" font-size="24" style="fill:#6f68b0">+ น้ำ →</text>`;
+    s += flaskSvg(290, st.b, 500, "#cfe8ff", "ขวดวัดปริมาตร", `ปริมาตรรวม ${st.b} mL`);
+    s += `<text x="412" y="128" text-anchor="start" font-size="16" font-weight="700" style="fill:#4f3fd0">เข้มข้น = ? % w/v</text>`;
+  } else {
+    s += beakerSvg(30, 110, 14 + (st.a / 150) * 84, "#cfe8ff", `เดิม ${it.c0}% w/v`, `ตวงมา ${st.a} mL`);
+    const add = st.b - st.a;
+    s += `<text x="146" y="118" font-size="24" style="fill:#6f68b0">+</text>`;
+    s += `<text x="222" y="108" text-anchor="middle" font-size="14" style="fill:#1b5bd1">${add > 0 ? `น้ำกลั่น ${add} mL` : "ปริมาตรรวมต้อง"}</text><text x="222" y="128" text-anchor="middle" font-size="14" style="fill:#1b5bd1">${add > 0 ? "" : "มากกว่าที่ตวง"}</text>`;
+    s += `<text x="268" y="150" font-size="26" style="fill:#6f68b0">→</text>`;
+    s += flaskSvg(310, st.b, 500, "#e0d6ff", "ขวดวัดปริมาตร", `ปริมาตรรวม ${st.b} mL`);
+    s += `<text x="412" y="128" text-anchor="start" font-size="16" font-weight="700" style="fill:#4f3fd0">เข้มข้น = ? % w/v</text>`;
+  }
+  return `<svg class="fig" viewBox="0 0 560 226" role="img">${s}</svg>`;
+}
+SIMS.conc = {
+  defaults: (it) => ({ a: it.lock && it.lock.a !== undefined ? it.lock.a : it.aOpts[0], b: it.lock && it.lock.b !== undefined ? it.lock.b : it.bOpts[0], done: false, ok: null }),
+  ok(it, st) {
+    if (it.mode === "make") return st.a * 100 === it.target * st.b;
+    return st.b > st.a && it.c0 * st.a === it.target * st.b;
+  },
+  failText: "ค่าที่เลือกยังไม่ทำให้ได้ความเข้มข้นตามเป้าหมาย",
+  act(st, btn) { if (btn.dataset.act === "c") st[btn.dataset.which] = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    const lk = it.lock || {};
+    const la = it.mode === "make" ? "มวลน้ำตาลที่ชั่ง" : "ปริมาตรสารละลายเดิมที่ตวง";
+    const ua = it.mode === "make" ? "g" : "mL";
+    return `<div class="mission-goal"><span class="goal-chip atom">🧪 เตรียมสารละลาย</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box">${concSvg(it, st)}</div>
+      <div class="ctrl-grid" style="grid-template-columns:1fr 1fr">
+        <div class="ctrl"><h4>${la} ${lk.a !== undefined ? '<span class="lock">🔒 ล็อก</span>' : ""}</h4>${chipRow("c", "a", it.aOpts, st.a, ro || lk.a !== undefined, (v) => `${v} ${ua}`)}</div>
+        <div class="ctrl"><h4>ปริมาตรสารละลายสุดท้าย ${lk.b !== undefined ? '<span class="lock">🔒 ล็อก</span>' : ""}</h4>${chipRow("c", "b", it.bOpts, st.b, ro || lk.b !== undefined, (v) => `${v} mL`)}</div>
+      </div>`;
+  }
+};
+
+/* ---------- ต่อวงจรอนุกรม/ขนาน ---------- */
+SIMS.circ = {
+  defaults: () => ({ k: -1, done: false, ok: null }),
+  ok(it, st) {
+    if (st.k < 0) return false;
+    const R = netR(it.configs[st.k].net), I = it.V / R, v = it.goal.kind === "I" ? I : it.V * I;
+    return Math.abs(v - it.goal.val) < 1e-6;
+  },
+  failText: "วิธีต่อที่เลือกยังไม่ให้ค่าตามเป้าหมาย",
+  act(st, btn) { if (btn.dataset.act === "cfg") st.k = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    let fig;
+    if (st.k < 0) {
+      const parts = it.configs[0].net.s ? it.configs[0].net.s : it.configs[0].net.p;
+      const flat = []; (function walk(n) { if (n.r !== undefined) flat.push(n); else (n.s || n.p).forEach(walk); })(it.configs[0].net);
+      const seen = {}; const uniq = flat.filter((n) => (seen[n.n] ? false : (seen[n.n] = true)));
+      let s = `<text x="280" y="34" text-anchor="middle" font-size="15" style="fill:#6f68b0">ตัวต้านทานที่มี (ยังไม่ได้ต่อ) · แบตเตอรี่ ${it.V} V</text>`;
+      uniq.forEach((n, i) => { s += netBox(n).draw(80 + i * 140, 56); });
+      s += `<text x="280" y="140" text-anchor="middle" font-size="16" font-weight="600" style="fill:#e08600">👇 เลือกวิธีต่อวงจรด้านล่าง</text>`;
+      void parts;
+      fig = `<svg class="fig" viewBox="0 0 560 160" role="img">${s}</svg>`;
+    } else fig = figCirc({ V: it.V, net: it.configs[st.k].net, meter: it.goal.kind === "I" ? "A" : "" });
+    return `<div class="mission-goal"><span class="goal-chip atom">⚡ ต่อวงจร</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box" style="text-align:center">${fig}</div>
+      <div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>เลือกวิธีต่อตัวต้านทาน</h4>
+        ${chipRow("cfg", "k", it.configs.map((_, i) => i), st.k, ro, (i) => it.configs[i].label)}</div></div>`;
+  }
+};
+
+/* ---------- เลนส์นูน : วางวัตถุให้ได้ภาพตามต้องการ ---------- */
+SIMS.lens = {
+  defaults: (it) => ({ u: it.uOpts[0], done: false, ok: null }),
+  ok(it, st) {
+    if (st.u === it.f) return false;
+    const v = (st.u * it.f) / (st.u - it.f), real = v > 0, m = Math.abs(v / st.u);
+    return real === (it.goal.kind === "real") && Math.abs(m - it.goal.m) < 1e-9;
+  },
+  failText: "ตำแหน่งวัตถุที่เลือกยังไม่ให้ภาพตามที่ต้องการ",
+  act(st, btn) { if (btn.dataset.act === "u") st.u = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    return `<div class="mission-goal"><span class="goal-chip atom">🔍 เลนส์นูน</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box">${figLens({ f: it.f, u: st.u })}</div>
+      <div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>ระยะวัตถุ u (วัดจากเลนส์)</h4>${chipRow("u", "u", it.uOpts, st.u, ro, (v) => `${v} cm`)}</div></div>`;
+  }
+};
+
+/* ---------- คานสมดุล ---------- */
+SIMS.lever = {
+  defaults: (it) => ({ w: it.lock && it.lock.w ? it.lock.w : it.wOpts[0], d: it.lock && it.lock.d ? it.lock.d : it.dOpts[0], done: false, ok: null }),
+  ok: (it, st) => st.w * st.d === it.left.w * it.left.d,
+  failText: "โมเมนต์ทางซ้ายและขวายังไม่เท่ากัน คานจึงยังไม่สมดุล",
+  act(st, btn) { if (btn.dataset.act === "lv") st[btn.dataset.which] = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    const lk = it.lock || {};
+    return `<div class="mission-goal"><span class="goal-chip atom">⚖️ คานสมดุล</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box">${leverSvg(it.left, { w: st.w, d: st.d })}</div>
+      <div class="ctrl-grid" style="grid-template-columns:1fr 1fr">
+        <div class="ctrl"><h4>น้ำหนักตุ้มขวา ${lk.w ? '<span class="lock">🔒 ล็อก</span>' : ""}</h4>${chipRow("lv", "w", it.wOpts, st.w, ro || !!lk.w, (v) => `${v} N`)}</div>
+        <div class="ctrl"><h4>ระยะจากจุดหมุน ${lk.d ? '<span class="lock">🔒 ล็อก</span>' : ""}</h4>${chipRow("lv", "d", it.dOpts, st.d, ro || !!lk.d, (v) => `${v} cm`)}</div>
+      </div>`;
+  }
+};
+
+/* ---------- แรงลอยตัว : เลือกปริมาตรวัตถุให้เครื่องชั่งอ่านค่าตามเป้า (ρ น้ำ 1,000 kg/m³ · g = 10 m/s²) ---------- */
+SIMS.buoy = {
+  defaults: (it) => ({ v: it.vOpts[0], done: false, ok: null }),
+  ok: (it, st) => Math.abs(it.W - st.v * 0.01 - it.target) < 1e-9,
+  failText: "ปริมาตรที่เลือกยังไม่ทำให้เครื่องชั่งอ่านค่าตามเป้าหมาย",
+  act(st, btn) { if (btn.dataset.act === "bv") st.v = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    const size = 34 + (st.v / 800) * 46;
+    return `<div class="mission-goal"><span class="goal-chip atom">💧 แรงลอยตัว</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box"><svg class="fig" viewBox="0 0 560 296" role="img">${buoyPanel(190, "? N", true, size, `วัตถุหนัก ${it.W} N จมน้ำทั้งก้อน · ปริมาตร ${st.v} cm³`, true)}</svg></div>
+      <div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>ปริมาตรของวัตถุ</h4>${chipRow("bv", "v", it.vOpts, st.v, ro, (v) => `${v} cm³`)}</div></div>`;
+  }
+};
+
+/* ============================== ชนิดข้อ "อัตนัย" : เติมตัวเลขเอง (แบ่งเป็นช่องย่อย) ============================== */
+const numOf = (s) => {
+  const m = /(-?\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?/.exec(String(s == null ? "" : s).replace(/,/g, "").replace(/[−–—]/g, "-"));
+  return m ? (m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1])) : null;
+};
+const shOk = (p, v) => {
+  const x = numOf(v);
+  return x !== null && Math.abs(x - p.answer) <= (p.tol !== undefined ? p.tol : Math.max(1e-6, Math.abs(p.answer) * 0.005)) + 1e-12;
+};
+TYPES.short = {
+  change: rxChange,
+  answered: (it, a) => !!a && it.parts.every((_, i) => numOf(a["p" + i]) !== null),
+  grade: (it, a) => it.parts.filter((p, i) => a && shOk(p, a["p" + i])).length / it.parts.length,
+  render(it, ctx) {
+    const a = answers[it.id] || {}, ro = ctx.readOnly, rev = ro && ctx.reveal;
+    const rows = it.parts.map((p, i) => {
+      const v = a["p" + i], st = rev ? (shOk(p, v) ? "ok" : "bad") : "";
+      const fix = rev && st === "bad" ? `<span class="rx-fix"><i>✘</i> ✔ ${esc(p.answer)} ${esc(p.unit || "")}</span>` : "";
+      return `<div class="sh-row"><span class="sh-lab">${esc(p.label)}</span><span class="sh-ans"><input type="text" class="rx-in sh-in ${st}" data-f="p${i}" value="${esc(v == null ? "" : v)}" autocomplete="off" inputmode="decimal" placeholder="ตอบเป็นตัวเลข" ${ro ? "disabled" : ""}/><span class="sh-unit">${esc(p.unit || "")}</span>${fix}</span></div>`;
+    }).join("");
+    return `${figure(it.figure)}<p class="q-text">${esc(it.prompt)}</p>
+      ${ro ? "" : '<p class="mission-hint">กรอกเป็นตัวเลข (ทศนิยมได้) ไม่ต้องใส่หน่วย · ช่องละครึ่งคะแนน</p>'}
+      <div class="sh-box">${rows}</div>`;
+  }
+};
+
 /* ============================== เรนเดอร์ข้อสอบ ============================== */
 const isAnswered = (item) => {
   const a = answers[item.id];
@@ -1202,7 +1522,9 @@ const isAnswered = (item) => {
 };
 
 function qHead(item, no) {
-  return `<div class="q-num">${item.type === "mission" ? esc(item.title) : `ข้อ ${no}`}<span class="pt">${ptsOf(item)} คะแนน</span></div>`;
+  const KT = { choice: "📝 ปรนัย", short: "✍️ อัตนัย", tf: "🎯 ถูก/ผิด", fill: "🎯 เติมคำ", match: "🎯 จับคู่", order: "🎯 เรียงลำดับ", hotspot: "🎯 แตะกราฟ" };
+  const tags = WS.meta.showTags ? `<span class="q-tag ${item.subj === "ฟิสิกส์" ? "phy" : "chem"}">${item.subj === "ฟิสิกส์" ? "⚡ ฟิสิกส์" : "🧪 เคมี"}</span>${item.type === "mission" ? "" : `<span class="q-tag kind">${KT[item.type] || ""}</span>`}` : "";
+  return `<div class="q-num">${item.type === "mission" ? esc(item.title) : `ข้อ ${no}`}${tags}<span class="pt">${ptsOf(item)} คะแนน</span></div>`;
 }
 function explainBox(item, ctx) {
   if (!(ctx.reveal && ctx.detail && !isFull(ctx.detail[item.id]))) return "";
@@ -1308,7 +1630,7 @@ function exampleHtml(p) {
 function renderAll(ctx) {
   let no = 0;
   $("pages").innerHTML = WS.pages.map((p, pi) => `
-    <section class="ws-page ${pi === currentPage ? "active" : ""}" data-page="${pi}">
+    <section class="ws-page ${pi === currentPage ? "active" : ""}" data-page="${pi}" data-theme="${p.theme || ""}">
       <div class="page-head"><h2>${p.icon} ${esc(p.title)}</h2><p>${esc(p.intro)}</p></div>
       ${exampleHtml(p)}
       <div class="q-list">${p.items.map((it) => buildItem(it, ++no, ctx)).join("")}</div>

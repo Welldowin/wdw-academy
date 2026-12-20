@@ -95,7 +95,7 @@ body {
 .answer-input:disabled { background: var(--tint); }
 
 /* ───────── Stepper ───────── */
-.stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+.stepper { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 10px; }
 .step-btn {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 10px 6px 9px; border-radius: 16px; cursor: pointer; text-align: center;
@@ -527,3 +527,22 @@ details.rx-steps[open] > summary { margin-bottom: 6px; }
 .st-no { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: #ece8ff; font-size: 0.8rem; }
 .st-line { margin-top: 6px; }
 .st-why { margin: 6px 0 0; }
+
+/* ───────── ใบงาน m3-entrance : แท็ก/ธีมหน้า/อัตนัย ───────── */
+.q-tag { padding: 1px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; border: 1.5px solid transparent; }
+.q-tag.chem { background: #e1faef; color: #0b7a58; border-color: #7be0bb; }
+.q-tag.phy { background: #e2eeff; color: #1b5bd1; border-color: #9cc3ff; }
+.q-tag.kind { background: #f3f0ff; color: var(--violet-deep); border-color: #cfc9ee; }
+.ws-page[data-theme="chem"] .page-head, .ws-page[data-theme="phys"] .page-head { padding: 16px 20px; border-radius: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.ws-page[data-theme="chem"] .page-head { background: linear-gradient(120deg, #12b886, #00b8c8 70%, #6c5ce7); }
+.ws-page[data-theme="phys"] .page-head { background: linear-gradient(120deg, #6c5ce7, #2f80ff 70%, #00b8c8); }
+.ws-page[data-theme] .page-head::after { content: ""; position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.ws-page[data-theme] .page-head h2, .ws-page[data-theme] .page-head p { color: #fff; position: relative; z-index: 1; }
+.ws-page[data-theme="chem"] .q-card::before { background: linear-gradient(#12b886, #00b8c8); }
+.ws-page[data-theme="phys"] .q-card::before { background: linear-gradient(#6c5ce7, #2f80ff); }
+.sh-box { display: grid; gap: 10px; }
+.sh-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; background: var(--tint); border: 2px solid var(--card-edge); }
+.sh-lab { font-weight: 600; flex: 1 1 240px; }
+.sh-ans { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sh-in { width: 130px; text-align: center; font-size: 1.05rem; }
+.sh-unit { color: var(--ink-soft); font-size: 0.9rem; min-width: 34px; }
