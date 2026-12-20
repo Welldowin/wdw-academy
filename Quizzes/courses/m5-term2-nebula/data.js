@@ -1296,5 +1296,257 @@
   };
   WS5.data = WS5.pages.reduce((all, p) => all.concat(p.items), []);
 
-  window.COURSE_DATA = { quiz1: WS1, quiz2: WS2, quiz3: WS3, quiz4: WS4, quiz5: WS5 };
+  /* ════════════════════════════════════════════════════════════════════
+     ใบงานที่ 3 (เคมี) — quiz6 : เซลล์กัลวานิก · ค่า E° · การจุ่มโลหะในสารละลาย · เรียงอันดับตัวออกซิไดซ์/ตัวรีดิวซ์ · เลือกภาชนะ
+     หน้า 1 = เซลล์กัลวานิก 6 ข้อ (type "steps" 5 ขั้น + รูป galv) · หน้า 2–3 = E° คละ 14 ข้อ (type "steps" ตรวจ+เฉลยทีละขั้น)
+     หน้า 4 = ปรนัย 10 ข้อ · ทุกข้อ 1 คะแนน รวม 30 คะแนน · คำตอบและตัวเลือกหลอกสร้างจากตารางค่า E° (EO) ด้วยฟังก์ชัน ไม่พิมพ์เอง
+     ════════════════════════════════════════════════════════════════════ */
+  const EO = {
+    Mg: { ion: "Mg^2+", n: 2, E: -2.37 }, Al: { ion: "Al^3+", n: 3, E: -1.66 }, Zn: { ion: "Zn^2+", n: 2, E: -0.76 },
+    Fe: { ion: "Fe^2+", n: 2, E: -0.44 }, Ni: { ion: "Ni^2+", n: 2, E: -0.25 }, Sn: { ion: "Sn^2+", n: 2, E: -0.14 },
+    Pb: { ion: "Pb^2+", n: 2, E: -0.13 }, Cu: { ion: "Cu^2+", n: 2, E: 0.34 }, Ag: { ion: "Ag^+", n: 1, E: 0.8 }, Au: { ion: "Au^3+", n: 3, E: 1.5 }
+  };
+  const gcd6 = (a, b) => (b ? gcd6(b, a % b) : a);
+  const lcm6 = (a, b) => (a * b) / gcd6(a, b);
+  const k1 = (k) => (k === 1 ? "" : String(k));
+  const fE = (v) => { const r = Math.round(v * 100) / 100; return (r < 0 ? "−" : "+") + Math.abs(r).toFixed(2); };
+  const halfRed = (m) => `${EO[m].ion} + ${k1(EO[m].n)}e^- -> ${m}`;
+  const halfOx = (m) => `${m} -> ${EO[m].ion} + ${k1(EO[m].n)}e^-`;
+  const eLine = (m) => `${halfRed(m)}   E° = ${fE(EO[m].E)} V`;
+  const eRow = (m) => [halfRed(m), fE(EO[m].E)];
+  const place = (ans, others, pos) => { const o = Array.from(new Set(others)).filter((x) => x !== ans); o.splice(pos % (o.length + 1), 0, ans); return o; };
+  const SP = (ans, others, pos) => sp(place(ans, others, pos), ans);
+  const eOpts = (v, E1, E2) => {
+    const seen = [];
+    [v, -v, E1 + E2, -(E1 + E2), Math.abs(E1) + Math.abs(E2) + 0.1].forEach((x) => { const s = fE(x); if (!seen.includes(s)) seen.push(s); });
+    return seen.slice(0, 4);
+  };
+  const netEq = (A, B) => {
+    const L = lcm6(EO[A].n, EO[B].n), cA = L / EO[A].n, cB = L / EO[B].n, iA = EO[A].ion, iB = EO[B].ion;
+    const eq = `${k1(cA)}${A} + ${k1(cB)}${iB} -> ${k1(cA)}${iA} + ${k1(cB)}${B}`;
+    const bad = [
+      `${k1(cB)}${B} + ${k1(cA)}${iA} -> ${k1(cB)}${iB} + ${k1(cA)}${A}`,
+      `${A} + ${iB} -> ${iA} + ${B}`,
+      `${k1(cA * 2)}${A} + ${k1(cB)}${iB} -> ${k1(cA * 2)}${iA} + ${k1(cB)}${B}`
+    ].filter((x) => x !== eq);
+    return { eq, bad };
+  };
+  const vNo = (v) => `${v > 0 ? "เกิดขึ้นเองได้" : "ไม่เกิดขึ้นเอง"}`;
+
+  /* ---------- หน้า 1 : เซลล์กัลวานิก (5 ขั้น) ---------- */
+  const galvItem = (id, no, Lm, Rm) => {
+    const EL = EO[Lm].E, ER = EO[Rm].E, cathR = ER > EL, An = cathR ? Lm : Rm, Ca = cathR ? Rm : Lm, v = Math.abs(ER - EL);
+    const par = no % 2;
+    const half = (side, m, isAn) =>
+      `${side}::${side === "L" ? "ซ้าย" : "ขวา"}: ${SP(isAn ? halfOx(m) : halfRed(m), [halfOx(m), halfRed(m)], par)} เป็นปฏิกิริยา${SP(isAn ? "ออกซิเดชัน" : "รีดักชัน", ["ออกซิเดชัน", "รีดักชัน"], par)}`;
+    const pole = (side, m, isAn) =>
+      `${side}::${side === "L" ? "ซ้าย" : "ขวา"} (${m}): เป็นขั้ว${SP(isAn ? "ลบ" : "บวก", ["ลบ", "บวก"], par)} · เป็น${SP(isAn ? "แอโนด" : "แคโทด", ["แอโนด", "แคโทด"], par)} · แท่งโลหะ${SP(isAn ? "กร่อน" : "พอกพูน", ["กร่อน", "พอกพูน"], par)}`;
+    const Lan = cathR, Ran = !cathR; // ซ้ายเป็นแอโนดเมื่อแคโทดอยู่ขวา
+    const ev = eOpts(v, EL, ER);
+    return {
+      id, type: "steps",
+      prompt: `เซลล์ที่ ${no} : ซ้ายคือ ${Lm} จุ่มใน ${EO[Lm].ion} · ขวาคือ ${Rm} จุ่มใน ${EO[Rm].ion}`,
+      given: [eLine(Lm), eLine(Rm)],
+      figure: { kind: "galv", left: { metal: Lm, ion: EO[Lm].ion }, right: { metal: Rm, ion: EO[Rm].ion } },
+      stages: [
+        { t: "ครึ่งเซลล์แต่ละข้างเกิดปฏิกิริยาอะไร", L: [half("L", Lm, Lan), half("R", Rm, Ran)], ex: `${An} มี E° ต่ำกว่า (${fE(EO[An].E)} V) จึงเสียอิเล็กตรอนง่ายกว่า → เกิดออกซิเดชัน ส่วน ${EO[Ca].ion} (${fE(EO[Ca].E)} V) รับอิเล็กตรอน → เกิดรีดักชัน` },
+        { t: "ขั้วบวก/ขั้วลบ · แคโทด/แอโนด · โลหะกร่อน/พอกพูน", L: [pole("L", Lm, Lan), pole("R", Rm, Ran)], ex: "" },
+        { t: "ทิศทางอิเล็กตรอนในลวด และเข็มของโวลต์มิเตอร์", L: [`W::อิเล็กตรอนไหลจากโลหะ${SP(An, [Lm, Rm], 0)} ไปยังโลหะ${SP(Ca, [Lm, Rm], 1)}`, `W::เข็มโวลต์มิเตอร์ (ขั้ว + ต่อด้านขวา) เบนไปทาง${SP(cathR ? "ขวา" : "ซ้าย", ["ขวา", "ซ้าย"], par)}`], ex: "" },
+        { t: "ไอออนจากสะพานเกลือ KNO₃ เคลื่อนที่ไปทางไหน", L: [`B::ไอออนบวก K^+ เคลื่อนไปยังครึ่งเซลล์${SP(cathR ? "ขวา" : "ซ้าย", ["ขวา", "ซ้าย"], par)} ส่วนไอออนลบ NO3^- เคลื่อนไปยังครึ่งเซลล์${SP(cathR ? "ซ้าย" : "ขวา", ["ขวา", "ซ้าย"], par + 1)}`], ex: "" },
+        { t: "ค่า E°cell", L: [`V::E°cell = E°แคโทด − E°แอโนด = ${sp(place(fE(v), ev, no), fE(v))} V`], ex: "" }
+      ],
+      explanation: `${An} (E° ${fE(EO[An].E)}) เป็นแอโนด ขั้วลบ แท่ง ${An} กร่อน · ${Ca} (E° ${fE(EO[Ca].E)}) เป็นแคโทด ขั้วบวก แท่ง ${Ca} พอกพูน · e⁻ ไหลจาก ${An} ไป ${Ca} เข็มเบนไปทาง${cathR ? "ขวา" : "ซ้าย"} · K⁺ ไปแคโทด (${cathR ? "ขวา" : "ซ้าย"}) NO₃⁻ ไปแอโนด (${cathR ? "ซ้าย" : "ขวา"}) · E°cell = ${fE(EO[Ca].E)} − (${fE(EO[An].E)}) = ${fE(v)} V`
+    };
+  };
+
+  /* ---------- หน้า 2–3 : โจทย์ E° คละ 14 ข้อ ---------- */
+  const tabOf = (ms, srt) => ({ kind: "etable", rows: (srt ? ms.slice().sort((a, b) => EO[a].E - EO[b].E) : ms).map(eRow) });
+  const givenOf = (ms, tab) => (tab ? [] : ms.map(eLine));
+  const figOf = (ms, tab, extra) => (tab ? (extra ? { kind: "multi", figs: [extra, tabOf(ms, true)] } : tabOf(ms, true)) : extra);
+
+  // (1) จุ่มแท่งโลหะ 1 แท่งลงในสารละลาย 1 ชนิด
+  const dipItem = (id, no, M, X, tab) => {
+    const E1 = EO[M].E, E2 = EO[X].E, v = E2 - E1, rx = v > 0, ibx = EO[X].ion, par = no % 3;
+    const ev = eOpts(v, E1, E2), nq = netEq(M, X);
+    const rows = [M, X];
+    if (tab) ["Zn", "Mg", "Au"].filter((m) => !rows.includes(m)).slice(0, 2).forEach((m) => rows.push(m));
+    const dipFig = { kind: "beakers", metal: M, beakers: [{ ion: ibx }] };
+    const st3 = rx
+      ? { t: "สมการรวมและผลที่สังเกตได้", L: [`net::สมการรวม ${SP(nq.eq, nq.bad, par)}`, `ob::${SP(`แท่ง ${M} กร่อนลง และมีโลหะ ${X} มาเกาะที่ผิว`, [`แท่ง ${M} พอกพูนขึ้นโดยไม่กร่อน`, "ไม่มีการเปลี่ยนแปลงใด ๆ"], par + 1)}`], ex: `${M} เสียอิเล็กตรอนกลายเป็น ${EO[M].ion} (แท่งกร่อน) ส่วน ${ibx} รับอิเล็กตรอนกลายเป็นโลหะ ${X} เกาะที่ผิว` }
+      : { t: "สรุปผลการจุ่ม", L: [`net::สมการรวมของการจุ่มนี้ ${SP("ไม่เกิดปฏิกิริยา", [nq.eq, nq.bad[0]], par)}`, `ob::${SP("ไม่มีการเปลี่ยนแปลงใด ๆ", [`แท่ง ${M} กร่อนลง`, `แท่ง ${M} พอกพูนขึ้น`], par + 1)}`], ex: `E°cell เป็นลบ ปฏิกิริยาเดินหน้าเองไม่ได้ ${M} จึงไม่ถูก ${ibx} ออกซิไดซ์` };
+    return {
+      id, type: "steps",
+      prompt: `จุ่มแท่ง ${M} ลงในสารละลายที่มีไอออน ${ibx} 1 M (25 °C) จะเกิดปฏิกิริยาขึ้นเองหรือไม่`,
+      given: givenOf(rows, tab), figure: figOf(rows, tab, dipFig),
+      stages: [
+        { t: "เมื่อจุ่มโลหะลงในสารละลาย เลือกครึ่งปฏิกิริยาที่อาจเกิดขึ้น (โลหะเสียอิเล็กตรอน · ไอออนในสารละลายรับอิเล็กตรอน)", L: [`ox::${SP(halfOx(M), [halfRed(M)], par)}`, `red::${SP(halfRed(X), [halfOx(X)], par + 1)}`], ex: "โลหะที่จุ่มทำหน้าที่จ่ายอิเล็กตรอน (ออกซิเดชัน) ส่วนไอออนในสารละลายรับอิเล็กตรอน (รีดักชัน)" },
+        { t: "คำนวณ E°cell = E°รีดักชัน − E°ออกซิเดชัน แล้วตัดสิน", L: [`V::E°cell = (${fE(E2)}) − (${fE(E1)}) = ${sp(place(fE(v), ev, par + 2), fE(v))} V`, `V::ปฏิกิริยานี้${SP(vNo(v), ["เกิดขึ้นเองได้", "ไม่เกิดขึ้นเอง"], par)} เพราะ E°cell เป็น${SP(rx ? "บวก" : "ลบ", ["บวก", "ลบ"], par + 1)}`], ex: "E°cell = E°ของไอออนที่รับอิเล็กตรอน − E°ของโลหะที่จ่ายอิเล็กตรอน · ถ้ามากกว่าศูนย์ (บวก) ปฏิกิริยาเกิดขึ้นเองได้" },
+        st3
+      ],
+      explanation: `E°cell = ${fE(E2)} − (${fE(E1)}) = ${fE(v)} V → ${rx ? `เป็นบวก เกิดปฏิกิริยา: ${chemEqU(nq.eq)}` : `เป็นลบ ไม่เกิดปฏิกิริยา (${M} มี E° ${E1 < E2 ? "ต่ำ" : "สูง"}กว่า ${X})`}`
+    };
+  };
+  const chemEqU = (s) => s.replace(/->/g, "→").replace(/\^(\d?)\+/g, (m, d) => (d ? "⁰¹²³⁴⁵⁶⁷⁸⁹"[+d] : "") + "⁺").replace(/e\^-/g, "e⁻");
+
+  // (2) จุ่มแท่งโลหะเดียวกันลงในสารละลาย 3 บีกเกอร์
+  const multiItem = (id, no, M, Xs, tab, extraRows) => {
+    const E1 = EO[M].E, par = no % 3;
+    const vs = Xs.map((X) => EO[X].E - E1), rx = vs.map((v) => v > 0);
+    const reacting = Xs.map((_, i) => i).filter((i) => rx[i]);
+    const fastest = reacting.reduce((a, b) => (vs[b] > vs[a] ? b : a), reacting[0]);
+    const beakerFig = { kind: "beakers", metal: M, beakers: Xs.map((X) => ({ ion: EO[X].ion })) };
+    const rows = [M, ...Xs, ...(extraRows || [])];
+    return {
+      id, type: "steps",
+      prompt: `จุ่มแท่ง ${M} ลงในสารละลาย ${Xs.length} บีกเกอร์ ตามรูป (ความเข้มข้นไอออนละ 1 M ที่ 25 °C) ตอบทีละขั้นว่าบีกเกอร์ใดเกิดปฏิกิริยา และคำนวณค่า E°cell`,
+      given: givenOf(rows, tab), figure: figOf(rows, tab, beakerFig),
+      stages: [
+        { t: "บีกเกอร์ใดเกิดปฏิกิริยา (เทียบ E° ของ " + M + " กับ E° ของไอออนในแต่ละบีกเกอร์)", L: Xs.map((X, i) => `b${i + 1}::บีกเกอร์ ${i + 1} (${EO[X].ion}): ${SP(rx[i] ? "เกิดปฏิกิริยา" : "ไม่เกิดปฏิกิริยา", ["เกิดปฏิกิริยา", "ไม่เกิดปฏิกิริยา"], par + i)}`), ex: `ไอออนที่มี E° สูงกว่า ${M} (${fE(E1)} V) เท่านั้นที่ออกซิไดซ์ ${M} ได้` },
+        { t: "ค่า E°cell ของบีกเกอร์ที่เกิดปฏิกิริยา", L: reacting.map((i) => `b${i + 1}::บีกเกอร์ ${i + 1}: E°cell = (${fE(EO[Xs[i]].E)}) − (${fE(E1)}) = ${sp(place(fE(vs[i]), eOpts(vs[i], E1, EO[Xs[i]].E), par + i), fE(vs[i]))} V`), ex: "E°cell = E°ไอออน − E°โลหะ" },
+        { t: "เปรียบเทียบความแรงของปฏิกิริยา", L: [`rk::แท่ง ${M} กร่อนเร็วที่สุด (E°cell มากที่สุด) ในบีกเกอร์ ${sp(["1", "2", "3"].slice(0, Xs.length).map((x) => "บีกเกอร์ " + x), "บีกเกอร์ " + (fastest + 1))}`], ex: "E°cell มาก ปฏิกิริยาเกิดได้ดี/แรงกว่า" }
+      ],
+      explanation: Xs.map((X, i) => `บีกเกอร์ ${i + 1} (${EO[X].ion}): E°cell = ${fE(EO[X].E)} − (${fE(E1)}) = ${fE(vs[i])} V ${rx[i] ? "→ เกิดปฏิกิริยา" : "→ ไม่เกิดปฏิกิริยา"}`).join(" · ") + ` · เกิดแรงที่สุดในบีกเกอร์ ${fastest + 1}`
+    };
+  };
+
+  // (3) เรียงอันดับความสามารถในการออกซิไดซ์ (ไอออน) / รีดิวซ์ (โลหะ)
+  const rankItem = (id, no, kind, ms, tab) => {
+    const par = no % 3, isOx = kind === "ox";
+    const sorted = ms.slice().sort((a, b) => (isOx ? EO[b].E - EO[a].E : EO[a].E - EO[b].E));
+    const name = (m) => (isOx ? EO[m].ion : m);
+    const opts = ms.map(name);
+    const first = sorted[0], last = sorted[sorted.length - 1], second = sorted[1];
+    // ตัวรีดิวซ์แรงสุด = โลหะที่ E° ต่ำสุด · ตัวออกซิไดซ์แรงสุด = ไอออนที่ E° สูงสุด
+    const strongRed = sorted.slice().sort((a, b) => EO[a].E - EO[b].E)[0], strongOx = sorted.slice().sort((a, b) => EO[b].E - EO[a].E)[0];
+    const pairYes = isOx ? [last, first] : [first, last], pairNo = isOx ? [first, second] : [last, sorted[sorted.length - 2]];
+    const lineP = ([M, X]) => { const rx = EO[X].E > EO[M].E; return `b%::จุ่มแท่ง ${M} ลงในสารละลาย ${EO[X].ion} 1 M: ${SP(rx ? "เกิดปฏิกิริยา" : "ไม่เกิดปฏิกิริยา", ["เกิดปฏิกิริยา", "ไม่เกิดปฏิกิริยา"], par)}`; };
+    let ls = [lineP(pairYes), lineP(pairNo)];
+    if (par === 1) ls = ls.reverse();
+    ls = ls.map((l, i) => l.replace("b%", "b" + (i + 1)));
+    const chain = sorted.map((m, i) => sp(place(name(m), opts, i + par), name(m))).join(" > ");
+    return {
+      id, type: "steps",
+      prompt: isOx ? "เรียงลำดับความสามารถในการเป็นตัวออกซิไดซ์ของไอออนต่อไปนี้ (1 M ที่ 25 °C) จากแรงที่สุดไปอ่อนที่สุด แล้วนำไปทำนายปฏิกิริยา" : "เรียงลำดับความสามารถในการเป็นตัวรีดิวซ์ของโลหะต่อไปนี้ จากแรงที่สุดไปอ่อนที่สุด แล้วนำไปทำนายปฏิกิริยา",
+      given: givenOf(ms, tab), figure: tab ? tabOf(ms, false) : undefined,
+      stages: [
+        { t: isOx ? "จัดอันดับตัวออกซิไดซ์ (E° ยิ่งสูง ยิ่งรับอิเล็กตรอนง่าย ยิ่งเป็นตัวออกซิไดซ์ที่แรง)" : "จัดอันดับตัวรีดิวซ์ (E° ยิ่งต่ำ ยิ่งเสียอิเล็กตรอนง่าย ยิ่งเป็นตัวรีดิวซ์ที่แรง)", L: [`rk::${isOx ? "ตัวออกซิไดซ์" : "ตัวรีดิวซ์"} แรง → อ่อน : ${chain}`], ex: isOx ? "ตัวออกซิไดซ์: เรียงตาม E° จากมากไปน้อย" : "ตัวรีดิวซ์: เรียงตาม E° จากน้อยไปมาก" },
+        { t: "ใช้อันดับที่ได้ทำนายปฏิกิริยาการจุ่มโลหะ", L: ls, ex: "ปฏิกิริยาเกิดเมื่อไอออนที่เป็นตัวออกซิไดซ์แรงกว่า มาพบโลหะที่เป็นตัวรีดิวซ์แรงกว่า (E°ไอออน > E°โลหะ)" },
+        { t: "สรุปสารที่แรงที่สุด", L: [`ox::ตัวรีดิวซ์ที่แรงที่สุดในกลุ่มนี้คือ ${sp(place(strongRed, ms, par), strongRed)}`, `red::ตัวออกซิไดซ์ที่แรงที่สุดในกลุ่มนี้คือ ${sp(place(EO[strongOx].ion, ms.map((m) => EO[m].ion), par + 1), EO[strongOx].ion)}`], ex: "รีดิวซ์แรงสุด = โลหะที่ E° ต่ำสุด · ออกซิไดซ์แรงสุด = ไอออนที่ E° สูงสุด" }
+      ],
+      explanation: `ค่า E°: ${ms.map((m) => `${EO[m].ion}/${m} = ${fE(EO[m].E)}`).join(" , ")} · ลำดับ${isOx ? "ตัวออกซิไดซ์ (ไอออน)" : "ตัวรีดิวซ์ (โลหะ)"} แรง → อ่อน: ${sorted.map((m) => chemEqU(name(m))).join(" > ")} · ตัวรีดิวซ์แรงสุด ${strongRed} · ตัวออกซิไดซ์แรงสุด ${chemEqU(EO[strongOx].ion)}`
+    };
+  };
+
+  // (4) เลือกภาชนะโลหะที่เหมาะสมใส่สารละลาย
+  const contItem = (id, no, X, cands, tab) => {
+    const par = no % 3, ex = EO[X].E, vs = cands.map((c) => ex - EO[c].E), rx = vs.map((v) => v > 0);
+    const fast = cands.map((_, i) => i).filter((i) => rx[i]).reduce((a, b) => (vs[b] > vs[a] ? b : a));
+    const fm = cands[fast];
+    const rows = [X, ...cands];
+    const bFig = { kind: "beakers", container: true, ion: EO[X].ion, beakers: cands.map((c) => ({ metal: c })) };
+    return {
+      id, type: "steps",
+      prompt: `ต้องการเก็บสารละลายที่มีไอออน ${EO[X].ion} 1 M (25 °C) ในภาชนะที่ทำจากโลหะ โดยภาชนะต้องไม่ทำปฏิกิริยากับสารละลาย ตามรูป`,
+      given: givenOf(rows, tab), figure: figOf(rows, tab, bFig),
+      stages: [
+        { t: "ภาชนะแต่ละใบใช้เก็บสารละลายนี้ได้หรือไม่ (ถ้า E°cell > 0 โลหะภาชนะจะถูกกัดกร่อน)", L: cands.map((c, i) => `c${i + 1}::ภาชนะ ${c}: ${SP(rx[i] ? "ใช้ไม่ได้ (ถูกกัดกร่อน)" : "ใช้ได้", ["ใช้ได้", "ใช้ไม่ได้ (ถูกกัดกร่อน)"], par + i)}`), ex: `ภาชนะที่ E° ต่ำกว่า ${EO[X].ion} (${fE(ex)} V) จะถูกไอออนออกซิไดซ์ จึงผุกร่อน · ภาชนะที่ E° สูงกว่าไม่ทำปฏิกิริยา` },
+        { t: "ภาชนะใดผุกร่อนเร็วที่สุด (E°cell มากที่สุด)", L: [`rk::ภาชนะที่ผุกร่อนเร็วที่สุดคือภาชนะ ${sp(place(fm, cands, par), fm)}`], ex: "ผลต่าง E° มาก ปฏิกิริยายิ่งเกิดได้ดี" },
+        { t: "คำนวณ E°cell ของปฏิกิริยาที่ทำให้ภาชนะนั้นผุกร่อน", L: [`V::E°cell = (${fE(ex)}) − (${fE(EO[fm].E)}) = ${sp(place(fE(vs[fast]), eOpts(vs[fast], ex, EO[fm].E), par + 1), fE(vs[fast]))} V`], ex: "" }
+      ],
+      explanation: cands.map((c, i) => `${c}: E°cell = ${fE(ex)} − (${fE(EO[c].E)}) = ${fE(vs[i])} V → ${rx[i] ? "ถูกกัดกร่อน ใช้ไม่ได้" : "ไม่ทำปฏิกิริยา ใช้ได้"}`).join(" · ") + ` · ผุกร่อนเร็วที่สุด: ภาชนะ ${fm}`
+    };
+  };
+
+  const WS6 = {
+    meta: {
+      courseId: "m5-term2-nebula",
+      quizKey: "quiz6",
+      type: "worksheet",
+      title: "ใบงานที่ 3 (เคมี) : เซลล์กัลวานิกและค่า E°",
+      subtitle: "เซลล์กัลวานิก · ค่า E° · ทำนายปฏิกิริยาการจุ่มโลหะ · ภาชนะที่เหมาะสม · เคมี ม.5 เทอม 2",
+      maxScore: 30,
+      enableTimer: false
+    },
+    pages: [
+      {
+        id: "k1", icon: "🔋", title: "ภารกิจที่ 1 · เซลล์กัลวานิก 6 เซลล์",
+        intro: "ดูรูปเซลล์ (สะพานเกลือ KNO₃ · ขั้ว + ของโวลต์มิเตอร์ต่ออยู่ ‘ด้านขวา’) และค่า E° ที่โจทย์ให้ แล้วตอบทีละขั้น (ข้อละ 1 คะแนน) · ตอบครบแล้วกด ‘ตรวจขั้นนี้’ ระบบจะเฉลยทีละขั้นทันที ส่งแล้วแก้ไม่ได้",
+        items: [
+          galvItem("a1", 1, "Pb", "Cu"), galvItem("a2", 2, "Ag", "Zn"), galvItem("a3", 3, "Fe", "Al"),
+          galvItem("a4", 4, "Cu", "Ni"), galvItem("a5", 5, "Zn", "Sn"), galvItem("a6", 6, "Fe", "Ag")
+        ]
+      },
+      {
+        id: "k2", icon: "🧪", title: "ภารกิจที่ 2 · ค่า E° กับปฏิกิริยา (ชุดที่ 1)",
+        intro: "ใช้ค่า E° ที่ให้ (บางข้อให้เป็นตารางในรูป) ทำนายปฏิกิริยาการจุ่มโลหะ จัดอันดับตัวออกซิไดซ์/ตัวรีดิวซ์ และเลือกภาชนะที่เหมาะสม · ตรวจและดูเฉลยทีละขั้น ส่งแล้วแก้ไม่ได้ (ข้อละ 1 คะแนน)",
+        items: [
+          dipItem("b1", 1, "Fe", "Cu", false),
+          rankItem("b2", 2, "ox", ["Zn", "Cu", "Ag", "Fe"], true),
+          contItem("b3", 3, "Cu", ["Zn", "Fe", "Ag", "Au"], false),
+          multiItem("b4", 4, "Fe", ["Zn", "Cu", "Ag"], true, ["Mg"]),
+          rankItem("b5", 5, "red", ["Mg", "Pb", "Cu", "Zn"], false),
+          dipItem("b6", 6, "Ag", "Cu", true),
+          contItem("b7", 7, "Ag", ["Cu", "Sn", "Au", "Pb"], false)
+        ]
+      },
+      {
+        id: "k3", icon: "⚗️", title: "ภารกิจที่ 3 · ค่า E° กับปฏิกิริยา (ชุดที่ 2)",
+        intro: "ทำเช่นเดียวกับชุดที่ 1 ตรวจและดูเฉลยทีละขั้น ส่งแล้วแก้ไม่ได้ (ข้อละ 1 คะแนน)",
+        items: [
+          multiItem("b8", 8, "Pb", ["Ag", "Mg", "Cu"], false),
+          rankItem("b9", 9, "ox", ["Pb", "Ag", "Al", "Ni"], false),
+          dipItem("b10", 10, "Al", "Ag", false),
+          contItem("b11", 11, "Zn", ["Mg", "Al", "Fe", "Cu"], false),
+          multiItem("b12", 12, "Sn", ["Cu", "Ag", "Al"], false),
+          rankItem("b13", 13, "red", ["Fe", "Al", "Ag", "Zn"], true),
+          contItem("b14", 14, "Fe", ["Mg", "Zn", "Pb", "Ag"], true)
+        ]
+      },
+      {
+        id: "k4", icon: "📝", title: "ภารกิจที่ 4 · ข้อสอบปรนัย 10 ข้อ",
+        intro: "เลือกคำตอบที่ถูกที่สุดเพียง 1 ข้อ (ข้อละ 1 คะแนน) · ทุกข้อทำที่ 25 °C ความเข้มข้นไอออน 1 M",
+        items: [
+          { id: "q1", type: "choice", prompt: "จากรูป เซลล์กัลวานิกที่ซ้ายคือ Ni จุ่มใน Ni^2+ (E° −0.25 V) ขวาคือ Ag จุ่มใน Ag^+ (E° +0.80 V) ข้อใดถูกต้อง",
+            figure: { kind: "galv", left: { metal: "Ni", ion: "Ni^2+" }, right: { metal: "Ag", ion: "Ag^+" } },
+            choices: [{ key: "A", text: "Ag เป็นแอโนด อิเล็กตรอนไหลจาก Ag ไป Ni" }, { key: "B", text: "Ni เป็นขั้วบวก และแท่ง Ni พอกพูนขึ้น" }, { key: "C", text: "Ni เป็นแอโนด อิเล็กตรอนไหลจาก Ni ไป Ag และ E°cell = +1.05 V" }, { key: "D", text: "Ag เป็นขั้วลบ และ E°cell = −1.05 V" }], answer: "C",
+            explanation: "Ni มี E° ต่ำกว่า → เสียอิเล็กตรอน เป็นแอโนด (ขั้วลบ แท่งกร่อน) · Ag เป็นแคโทด (ขั้วบวก แท่งพอกพูน) · e⁻ ไหลจาก Ni ไป Ag · E°cell = +0.80 − (−0.25) = +1.05 V" },
+          { id: "q2", type: "choice", prompt: "เซลล์กัลวานิกประกอบด้วยครึ่งเซลล์ Mg²⁺/Mg (E° = −2.37 V) กับ Cu²⁺/Cu (E° = +0.34 V) ค่า E°cell เท่าใด",
+            choices: [{ key: "A", text: "+2.71 V" }, { key: "B", text: "+2.03 V" }, { key: "C", text: "−2.71 V" }, { key: "D", text: "+1.69 V" }], answer: "A",
+            explanation: "Cu เป็นแคโทด (E° สูงกว่า) Mg เป็นแอโนด: E°cell = E°แคโทด − E°แอโนด = +0.34 − (−2.37) = +2.71 V" },
+          { id: "q3", type: "choice", prompt: "จากตารางค่า E° ในรูป สารใดเป็นตัวรีดิวซ์ที่แรงที่สุด",
+            figure: { kind: "etable", rows: [eRow("Ag"), eRow("Cu"), eRow("Zn"), eRow("Al")] },
+            choices: [{ key: "A", text: "Ag^+" }, { key: "B", text: "Cu" }, { key: "C", text: "Zn" }, { key: "D", text: "Al" }], answer: "D",
+            explanation: "ตัวรีดิวซ์ที่แรงที่สุดคือสารที่เสียอิเล็กตรอนง่ายที่สุด = โลหะที่มี E° ต่ำที่สุด คือ Al (−1.66 V) (Ag⁺ เป็นตัวออกซิไดซ์ ไม่ใช่ตัวรีดิวซ์)" },
+          { id: "q4", type: "choice", prompt: "จากตารางค่า E° ในรูป ถ้าจุ่มโลหะต่อไปนี้ลงในสารละลาย ZnSO₄ 1 M โลหะใดจะเกิดปฏิกิริยา",
+            figure: { kind: "etable", rows: [eRow("Mg"), eRow("Zn"), eRow("Fe"), eRow("Cu"), eRow("Ag")] },
+            choices: [{ key: "A", text: "Cu" }, { key: "B", text: "Mg" }, { key: "C", text: "Ag" }, { key: "D", text: "Fe" }], answer: "B",
+            explanation: "ต้องการ E°(Zn²⁺/Zn) = −0.76 V สูงกว่า E°ของโลหะที่จุ่ม จึงจะออกซิไดซ์โลหะนั้นได้ มีเพียง Mg (−2.37 V) ที่ต่ำกว่า · Fe (−0.44), Cu, Ag มี E° สูงกว่า Zn จึงไม่เกิดปฏิกิริยา" },
+          { id: "q5", type: "choice", prompt: "ต้องการเก็บสารละลาย CuSO₄ 1 M (Cu²⁺/Cu E° = +0.34 V) ภาชนะที่ทำจากโลหะใดเหมาะสมที่สุด (กำหนด E° ของ Zn²⁺/Zn = −0.76 V, Fe²⁺/Fe = −0.44 V, Mg²⁺/Mg = −2.37 V, Ag⁺/Ag = +0.80 V)",
+            figure: { kind: "beakers", container: true, ion: "Cu^2+", beakers: [{ metal: "Ag" }, { metal: "Zn" }, { metal: "Fe" }, { metal: "Mg" }] },
+            choices: [{ key: "A", text: "ภาชนะ Ag" }, { key: "B", text: "ภาชนะ Zn" }, { key: "C", text: "ภาชนะ Fe" }, { key: "D", text: "ภาชนะ Mg" }], answer: "A",
+            explanation: "ภาชนะต้องไม่ถูก Cu²⁺ ออกซิไดซ์ → E° ของโลหะภาชนะต้องสูงกว่า +0.34 V มีแต่ Ag (+0.80 V) · Zn, Fe, Mg ถูก Cu²⁺ กัดกร่อน" },
+          { id: "q6", type: "choice", prompt: "เซลล์กัลวานิก Zn(s) | Zn²⁺(aq) ‖ Ag⁺(aq) | Ag(s) กำหนด E°(Zn²⁺/Zn) = −0.76 V และ E°(Ag⁺/Ag) = +0.80 V ค่า E°cell เท่าใด",
+            choices: [{ key: "A", text: "+0.04 V" }, { key: "B", text: "+0.84 V" }, { key: "C", text: "+1.56 V" }, { key: "D", text: "+2.36 V" }], answer: "C",
+            explanation: "Zn เป็นแอโนด Ag เป็นแคโทด: E°cell = +0.80 − (−0.76) = +1.56 V (ไม่ต้องคูณจำนวนอิเล็กตรอนกับค่า E°)" },
+          { id: "q7", type: "choice", prompt: "จากรูป เซลล์กัลวานิกที่ซ้ายคือ Fe (E° −0.44 V) ขวาคือ Cu (E° +0.34 V) ข้อใดอธิบายการเคลื่อนที่ของไอออนจากสะพานเกลือ KNO₃ ได้ถูกต้อง",
+            figure: { kind: "galv", left: { metal: "Fe", ion: "Fe^2+" }, right: { metal: "Cu", ion: "Cu^2+" } },
+            choices: [{ key: "A", text: "K⁺ ไปครึ่งเซลล์ Fe (ซ้าย) และ NO₃⁻ ไปครึ่งเซลล์ Cu (ขวา)" }, { key: "B", text: "K⁺ ไปครึ่งเซลล์ Cu (ขวา) และ NO₃⁻ ไปครึ่งเซลล์ Fe (ซ้าย)" }, { key: "C", text: "ทั้ง K⁺ และ NO₃⁻ ไปครึ่งเซลล์ Cu (ขวา)" }, { key: "D", text: "อิเล็กตรอนไหลผ่านสะพานเกลือจาก Fe ไป Cu" }], answer: "B",
+            explanation: "Cu เป็นแคโทด (ขวา) ซึ่งสะสมประจุลบจากการรับ e⁻ ทำให้ไอออนบวก K⁺ เคลื่อนเข้าหา · Fe เป็นแอโนด (ซ้าย) มี Fe²⁺ เพิ่มขึ้น จึงดึง NO₃⁻ เข้ามา · อิเล็กตรอนไหลในลวดภายนอก ไม่ผ่านสะพานเกลือ" },
+          { id: "q8", type: "choice", prompt: "เซลล์กัลวานิกที่ใช้ Al (E° ของ Al³⁺/Al = −1.66 V) เป็นแอโนด และ Ag (E° ของ Ag⁺/Ag = +0.80 V) เป็นแคโทด ข้อใดเป็นปฏิกิริยารวมของเซลล์และค่า E°cell ที่ถูกต้อง",
+            choices: [{ key: "A", text: "Al + Ag⁺ → Al³⁺ + Ag ; E°cell = +2.46 V" }, { key: "B", text: "Al + 3Ag⁺ → Al³⁺ + 3Ag ; E°cell = +7.38 V" }, { key: "C", text: "Al³⁺ + 3Ag → Al + 3Ag⁺ ; E°cell = −2.46 V" }, { key: "D", text: "Al + 3Ag⁺ → Al³⁺ + 3Ag ; E°cell = +2.46 V" }], answer: "D",
+            explanation: "สมการต้องดุลประจุ: Al + 3Ag⁺ → Al³⁺ + 3Ag · E°cell = +0.80 − (−1.66) = +2.46 V (E° เป็นสมบัติเข้มข้น ไม่คูณตามสัมประสิทธิ์ ข้อ B ผิด)" },
+          { id: "q9", type: "choice", prompt: "เซลล์กัลวานิกเซลล์หนึ่งใช้ Cu²⁺/Cu (E° = +0.34 V) เป็นแคโทด และครึ่งเซลล์ของโลหะ M ที่มีไอออน M²⁺ เป็นแอโนด วัด E°cell ได้ +0.47 V ค่า E° ของ M²⁺/M เป็นเท่าใด",
+            choices: [{ key: "A", text: "−0.13 V" }, { key: "B", text: "+0.81 V" }, { key: "C", text: "+0.13 V" }, { key: "D", text: "−0.81 V" }], answer: "A",
+            explanation: "E°cell = E°แคโทด − E°แอโนด → 0.47 = 0.34 − E°(M) → E°(M) = 0.34 − 0.47 = −0.13 V (ตรงกับ Pb)" },
+          { id: "q10", type: "choice", prompt: "เมื่อเซลล์กัลวานิก Zn–Cu ในรูปทำงานไปเรื่อย ๆ ข้อใดเกิดขึ้นถูกต้อง",
+            figure: { kind: "galv", left: { metal: "Zn", ion: "Zn^2+" }, right: { metal: "Cu", ion: "Cu^2+" } },
+            choices: [{ key: "A", text: "มวลแท่ง Zn เพิ่มขึ้น และความเข้มข้นของ Zn²⁺ ลดลง" }, { key: "B", text: "มวลแท่ง Cu ลดลง และความเข้มข้นของ Cu²⁺ เพิ่มขึ้น" }, { key: "C", text: "มวลแท่ง Zn ลดลง ความเข้มข้นของ Zn²⁺ เพิ่มขึ้น และมวลแท่ง Cu เพิ่มขึ้น ความเข้มข้นของ Cu²⁺ ลดลง" }, { key: "D", text: "มวลของแท่งโลหะทั้งสองและความเข้มข้นไอออนคงเดิม" }], answer: "C",
+            explanation: "Zn เป็นแอโนด: Zn → Zn²⁺ + 2e⁻ (แท่งกร่อน มวลลด, [Zn²⁺] เพิ่ม) · Cu เป็นแคโทด: Cu²⁺ + 2e⁻ → Cu (แท่งพอกพูน มวลเพิ่ม, [Cu²⁺] ลด)" }
+        ]
+      }
+    ]
+  };
+  WS6.data = WS6.pages.reduce((all, p) => all.concat(p.items), []);
+
+  window.COURSE_DATA = { quiz1: WS1, quiz2: WS2, quiz3: WS3, quiz4: WS4, quiz5: WS5, quiz6: WS6 };
 })();

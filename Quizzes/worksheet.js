@@ -281,11 +281,44 @@ function figPith(f) {
   s += `<text x="150" y="214" text-anchor="middle" font-size="13" style="fill:#6f68b0">ลูกพิธเป็นกลาง</text>`;
   return svgWrap(380, 232, s);
 }
+/* ---------- ตารางค่า E° (ครึ่งปฏิกิริยารีดักชัน) ---------- */
+function figETable(f) {
+  const rows = f.rows, rh = 30, W = 520, H = 74 + rows.length * rh;
+  let s = `<rect x="14" y="10" width="${W - 28}" height="${H - 20}" rx="12" fill="#fffdf6" stroke="#d9a400" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s += `<text x="34" y="38" font-size="14" font-weight="700" style="fill:#9a6b00">${esc(f.title || "ครึ่งปฏิกิริยารีดักชัน (ที่ 25 °C, 1 M)")}</text><text x="${W - 34}" y="38" text-anchor="end" font-size="14" font-weight="700" style="fill:#9a6b00">E° (V)</text>`;
+  s += `<line x1="30" y1="46" x2="${W - 30}" y2="46" stroke="#d9a400" stroke-width="1.5"/>`;
+  rows.forEach((r, i) => {
+    const y = 72 + i * rh;
+    s += `<text x="34" y="${y}" font-size="16">${cu(r[0])}</text><text x="${W - 34}" y="${y}" text-anchor="end" font-size="16" font-weight="700" style="fill:#e08600">${esc(r[1])}</text>`;
+    if (i < rows.length - 1) s += `<line x1="30" y1="${y + 11}" x2="${W - 30}" y2="${y + 11}" stroke="#f0e2b0" stroke-width="1"/>`;
+  });
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+}
+/* ---------- บีกเกอร์หลายใบ: จุ่มแท่งโลหะ (dip) หรือภาชนะโลหะบรรจุสารละลาย (container) ---------- */
+function figBeakers(f) {
+  const n = f.beakers.length, slot = 520 / n;
+  let s = "";
+  f.beakers.forEach((b, i) => {
+    const cx = slot * i + slot / 2;
+    if (f.container) {
+      s += `<rect x="${cx - 50}" y="62" width="100" height="104" rx="8" fill="none" stroke="#8d90a8" stroke-width="7"/><rect x="${cx - 46}" y="92" width="92" height="70" rx="5" fill="#d9ecff"/>`;
+      s += `<text x="${cx}" y="134" text-anchor="middle" font-size="14">${cu(f.ion)}</text><text x="${cx}" y="151" text-anchor="middle" font-size="12" style="fill:#6f68b0">(1 M)</text>`;
+      s += `<text x="${cx}" y="192" text-anchor="middle" font-size="15" font-weight="700">ภาชนะ ${esc(b.metal)}</text>`;
+    } else {
+      s += `<rect x="${cx - 50}" y="72" width="100" height="100" rx="8" fill="none" stroke="#5b52a8" stroke-width="2.4"/><rect x="${cx - 48}" y="100" width="96" height="70" rx="6" fill="#d9ecff"/>`;
+      s += `<rect x="${cx - 6}" y="36" width="12" height="106" rx="2" fill="#b9bccb" stroke="#6f72a0" stroke-width="1.6"/><text x="${cx}" y="28" text-anchor="middle" font-size="15" font-weight="700">${esc(f.metal || b.metal)}</text>`;
+      s += `<text x="${cx + 22}" y="146" text-anchor="middle" font-size="14">${cu(b.ion)}</text><text x="${cx + 22}" y="161" text-anchor="middle" font-size="11" style="fill:#6f68b0">(1 M)</text>`;
+      s += `<text x="${cx}" y="196" text-anchor="middle" font-size="14" font-weight="700">บีกเกอร์ ${i + 1}</text>`;
+    }
+  });
+  return `<svg class="fig" viewBox="0 0 520 210" role="img">${s}</svg>`;
+}
 function figure(f) {
   if (!f) return "";
+  if (f.kind === "multi") return f.figs.map(figure).join("");
   const map = {
     line: figLine, right: figRight, square: figSquare, float: figFloat, hang: figHang, electroscope: figElectroscope, pith: figPith,
-    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv, bp: figBp, soln: figSoln, circ: figCirc, lens: figLens, buoy: figBuoy, pulley: figPulley, lever: figLever, vt: figVt, cliff: figCliff, cyl: figCyl, chroma: figChroma, mirror: figMirror, tank: figTank, ramp: figRamp, plates: figPlates, sphere: figSphere, sgraph: figSGraph
+    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv, bp: figBp, soln: figSoln, circ: figCirc, lens: figLens, buoy: figBuoy, pulley: figPulley, lever: figLever, vt: figVt, cliff: figCliff, cyl: figCyl, chroma: figChroma, mirror: figMirror, tank: figTank, ramp: figRamp, plates: figPlates, etable: figETable, beakers: figBeakers, sphere: figSphere, sgraph: figSGraph
   };
   return `<div class="fig-wrap">${map[f.kind](f)}</div>`;
 }
@@ -691,6 +724,9 @@ const SL_TAGS = {
   W: '<span class="rd-tag">🔌 วงจรภายนอก</span>',
   B: '<span class="rd-tag">🧂 สะพานเกลือ KNO₃</span>',
   V: '<span class="rd-tag">🔋 ค่าเซลล์</span>',
+  b1: '<span class="rd-tag">🧪 บีกเกอร์ 1</span>', b2: '<span class="rd-tag">🧪 บีกเกอร์ 2</span>', b3: '<span class="rd-tag">🧪 บีกเกอร์ 3</span>', b4: '<span class="rd-tag">🧪 บีกเกอร์ 4</span>',
+  c1: '<span class="rd-tag">🫙 ภาชนะที่ 1</span>', c2: '<span class="rd-tag">🫙 ภาชนะที่ 2</span>', c3: '<span class="rd-tag">🫙 ภาชนะที่ 3</span>', c4: '<span class="rd-tag">🫙 ภาชนะที่ 4</span>',
+  rk: '<span class="rd-tag">📊 จัดอันดับ</span>', ob: '<span class="rd-tag">👁️ ผลที่สังเกต</span>',
   "": ""
 };
 const slCache = {};
