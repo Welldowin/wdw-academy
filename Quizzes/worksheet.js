@@ -285,7 +285,7 @@ function figure(f) {
   if (!f) return "";
   const map = {
     line: figLine, right: figRight, square: figSquare, float: figFloat, hang: figHang, electroscope: figElectroscope, pith: figPith,
-    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv, bp: figBp, soln: figSoln, circ: figCirc, lens: figLens, buoy: figBuoy, pulley: figPulley, lever: figLever, vt: figVt, cliff: figCliff, cyl: figCyl, chroma: figChroma, mirror: figMirror, tank: figTank, ramp: figRamp
+    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv, bp: figBp, soln: figSoln, circ: figCirc, lens: figLens, buoy: figBuoy, pulley: figPulley, lever: figLever, vt: figVt, cliff: figCliff, cyl: figCyl, chroma: figChroma, mirror: figMirror, tank: figTank, ramp: figRamp, plates: figPlates, sphere: figSphere, sgraph: figSGraph
   };
   return `<div class="fig-wrap">${map[f.kind](f)}</div>`;
 }
@@ -1041,7 +1041,7 @@ function fieldAtP(item, st) {
 }
 function eSceneSvg(spec, st) {
   const P = spec.P || [0, 0];
-  const pts = spec.charges.map((c) => [c.x, c.y]).concat([P], spec.outline || []);
+  const pts = spec.charges.map((c) => [c.x, c.y]).concat(spec.noP ? [] : [P], spec.outline || []);
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
@@ -1065,13 +1065,23 @@ function eSceneSvg(spec, st) {
     });
   }
   spec.charges.forEach((c) => {
-    if (spec.chain) return;
+    if (spec.chain || spec.noP) return;
     const d = Math.hypot(c.x - P[0], c.y - P[1]);
     s += `<line class="thin" x1="${X(P[0])}" y1="${Y(P[1])}" x2="${X(c.x)}" y2="${Y(c.y)}"/>`;
     const mx = (X(P[0]) + X(c.x)) / 2, my = (Y(P[1]) + Y(c.y)) / 2;
     const horiz = c.y === P[1], vert = c.x === P[0];
     const tx = horiz ? mx : vert ? mx + 24 : mx, ty = horiz ? my - 11 : vert ? my + 5 : my - 8;
     s += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="14" style="fill:#e08600">${fmt(d)} m</text>`;
+  });
+  (spec.pairs || []).forEach(([i, j]) => {
+    const a = spec.charges[i], b = spec.charges[j];
+    const ax = X(a.x), ay = Y(a.y), bx = X(b.x), by = Y(b.y), L = Math.hypot(bx - ax, by - ay) || 1;
+    const cx0 = spec.charges.reduce((t, c) => t + X(c.x), 0) / spec.charges.length, cy0 = spec.charges.reduce((t, c) => t + Y(c.y), 0) / spec.charges.length;
+    let nx = -(by - ay) / L, ny = (bx - ax) / L;
+    const mx0 = (ax + bx) / 2, my0 = (ay + by) / 2;
+    if ((mx0 + nx - cx0) ** 2 + (my0 + ny - cy0) ** 2 < (mx0 - nx - cx0) ** 2 + (my0 - ny - cy0) ** 2) { nx = -nx; ny = -ny; }
+    s += `<line class="thin" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/>`;
+    s += `<text x="${mx0 + nx * 16}" y="${my0 + ny * 16 + 5}" text-anchor="middle" font-size="14" style="fill:#e08600">${fmt(Math.hypot(a.x - b.x, a.y - b.y))} m</text>`;
   });
   spec.charges.forEach((c) => {
     const sgn = c.unknown ? (st ? st.s : "?") : c.q > 0 ? "+" : "-";
@@ -1080,8 +1090,8 @@ function eSceneSvg(spec, st) {
     s += `<text x="${X(c.x)}" y="${Y(c.y) - 28}" text-anchor="middle" font-size="15" font-weight="600">${esc(c.name || "")}</text>`;
     s += `<text x="${X(c.x)}" y="${Y(c.y) + 38}" text-anchor="middle" font-size="14" ${c.unknown ? 'style="fill:#e08600;font-weight:700"' : ""}>${txt}</text>`;
   });
-  s += `<circle cx="${X(P[0])}" cy="${Y(P[1])}" r="7" fill="#2d2a55" stroke="#fff" stroke-width="1.5"/>`;
-  s += `<text x="${X(P[0])}" y="${Y(P[1]) - 14}" text-anchor="middle" font-size="16" font-weight="700">P${spec.pNote ? " " + esc(spec.pNote) : ""}</text>`;
+  if (!spec.noP) s += `<circle cx="${X(P[0])}" cy="${Y(P[1])}" r="7" fill="#2d2a55" stroke="#fff" stroke-width="1.5"/>`;
+  if (!spec.noP) s += `<text x="${X(P[0])}" y="${Y(P[1]) - 14}" text-anchor="middle" font-size="16" font-weight="700">P${spec.pNote ? " " + esc(spec.pNote) : ""}</text>`;
   return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
 }
 function figEScene(f) { return eSceneSvg(f, null); }
@@ -1608,6 +1618,208 @@ SIMS.refract = {
   }
 };
 
+/* ---------- แผ่นคู่ขนาน (ศักย์ไฟฟ้า / สนามสม่ำเสมอ) ---------- */
+function platesSvg(f) {
+  const x1 = 120, x2 = 450, yT = 52, yB = 218;
+  let s = "";
+  // แบตเตอรี่ + สายไฟ
+  const my = (yT + yB) / 2;
+  s += `<polyline class="solid" points="${x1},${yT} 62,${yT} 62,${my - 7}" fill="none"/><polyline class="solid" points="62,${my + 7} 62,${yB} ${x1},${yB}" fill="none"/>`;
+  s += `<line class="solid" x1="46" y1="${my - 7}" x2="78" y2="${my - 7}" stroke-width="4"/><line class="solid" x1="53" y1="${my + 7}" x2="71" y2="${my + 7}" stroke-width="6"/>`;
+  s += `<text x="30" y="${my - 3}" text-anchor="end" font-size="15" font-weight="700" style="fill:#c21f3d">+</text><text x="30" y="${my + 13}" text-anchor="end" font-size="15" font-weight="700" style="fill:#1b5bd1">−</text>`;
+  s += `<text x="62" y="${my + 36}" text-anchor="middle" font-size="15" font-weight="700" style="fill:#e08600">${esc(f.V || "")}</text>`;
+  // แผ่น
+  s += `<rect x="${x1}" y="${yT - 6}" width="${x2 - x1}" height="9" rx="3" fill="#ff6b81"/><rect x="${x1}" y="${yB - 3}" width="${x2 - x1}" height="9" rx="3" fill="#4b7bec"/>`;
+  for (let x = x1 + 18; x < x2 - 10; x += 38) {
+    s += `<text x="${x}" y="${yT - 13}" text-anchor="middle" font-size="15" font-weight="700" style="fill:#c21f3d">+</text><text x="${x}" y="${yB + 24}" text-anchor="middle" font-size="16" font-weight="700" style="fill:#1b5bd1">−</text>`;
+  }
+  for (let x = x1 + 30; x < x2 - 20; x += 60) s += arrowLine(x, yT + 6, x, yB - 8);
+  s += `<text x="${x2 - 8}" y="${yT + 24}" text-anchor="end" font-size="14" font-weight="700" style="fill:#e08600">E</text>`;
+  if (f.d) s += dimV(x2 + 44, yT, yB, f.d);
+  const Y = (t) => yT + (yB - yT) * t;
+  const marks = f.marks || [];
+  marks.forEach((m, i) => {
+    const mx = m.x || x1 + 90 + i * 110, my2 = Y(m.t);
+    s += `<line class="dim" x1="${x1 + 6}" y1="${my2}" x2="${x2 - 6}" y2="${my2}"/>`;
+    s += `<circle cx="${mx}" cy="${my2}" r="7" fill="#2d2a55" stroke="#fff" stroke-width="1.5"/>`;
+    s += `<text x="${mx + 14}" y="${my2 - 7}" font-size="16" font-weight="700" style="paint-order:stroke;stroke:#fff;stroke-width:5px">${esc(m.name)}${m.v ? ` <tspan style="fill:#e08600" font-size="14">(${esc(m.v)})</tspan>` : ""}</text>`;
+  });
+  if (f.curve && marks.length > 1) {
+    const a = marks[0], b = marks[1], ax = a.x || x1 + 90, bx = b.x || x1 + 200;
+    s += `<path d="M${ax} ${Y(a.t)} C ${ax + 80} ${Y(a.t) - 20}, ${bx - 80} ${Y(b.t) + 20}, ${bx} ${Y(b.t)}" fill="none" stroke="#6c5ce7" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  }
+  if (f.charge) {
+    const c = f.charge, cx = c.x || x1 + 170, cy = Y(c.t);
+    s += dot(cx, cy, c.s, 15);
+    if (c.label) s += `<text x="${cx + 26}" y="${cy + 5}" font-size="14" style="fill:#e08600;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:5px">${esc(c.label)}</text>`;
+    if (c.move) s += `<line x1="${cx}" y1="${cy + (c.move > 0 ? 18 : -18)}" x2="${cx}" y2="${Y(c.t + c.move) + (c.move > 0 ? -2 : 2)}" stroke="#6c5ce7" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  }
+  return svgWrap(560, 262, s);
+}
+function figPlates(f) { return platesSvg(f); }
+
+/* ---------- ทรงกลมตัวนำ ---------- */
+function sphereSvg(f) {
+  const sph = f.spheres || [{ R: f.R, Q: f.Q, pts: f.pts, rp: f.rp }];
+  const n = sph.length, cy = 124;
+  let s = "";
+  const cxs = n === 1 ? [220] : [140, 390];
+  sph.forEach((p, i) => {
+    const cx = cxs[i], rp = p.rp || (n === 1 ? 72 : 62);
+    s += `<circle cx="${cx}" cy="${cy}" r="${rp}" fill="rgba(255,138,31,.10)" stroke="#e08600" stroke-width="3"/>`;
+    for (let a = 0; a < 360; a += 40) {
+      const x = cx + (rp - 12) * Math.cos((a * Math.PI) / 180), y = cy + (rp - 12) * Math.sin((a * Math.PI) / 180);
+      if (p.neutral) continue;
+      s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="700" style="fill:#c21f3d">+</text>`;
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#2d2a55"/><text x="${cx - 4}" y="${cy + 16}" text-anchor="end" font-size="13">O</text>`;
+    const ax = cx + rp * Math.cos((-Math.PI * 3) / 4), ay = cy + rp * Math.sin((-Math.PI * 3) / 4);
+    s += `<line class="thin" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/>`;
+    if (p.R) s += `<text x="${ax - 6}" y="${ay - 6}" text-anchor="end" font-size="14" font-weight="700" style="fill:#e08600">R = ${esc(p.R)}</text>`;
+    if (p.Q) s += `<text x="${cx}" y="${cy + rp + 26}" text-anchor="middle" font-size="15" font-weight="700" style="fill:#e08600">${esc(p.Q)}</text>`;
+    (p.pts || []).forEach((q, qi) => {
+      const px = cx + q.k * rp;
+      s += `<line class="dim" x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}"/>`;
+      s += `<circle cx="${px}" cy="${cy}" r="6" fill="#2d2a55" stroke="#fff" stroke-width="1.5"/>`;
+      s += `<text x="${px}" y="${cy - 14}" text-anchor="middle" font-size="16" font-weight="700">${esc(q.name)}</text>`;
+      if (q.lab) s += `<text x="${q.k >= 1.3 ? px - 6 : px}" y="${cy + 26 + (q.k < 1.3 ? (qi % 2) * 16 : 0)}" text-anchor="${q.k >= 1.3 ? "start" : "middle"}" font-size="13" style="fill:#e08600">${esc(q.lab)}</text>`;
+    });
+  });
+  if (n === 2) {
+    const r1 = sph[0].rp || 62, r2 = sph[1].rp || 62;
+    s += `<line class="solid" x1="${cxs[0] + r1}" y1="${cy}" x2="${cxs[1] - r2}" y2="${cy}" stroke-width="3"/>`;
+    s += `<text x="${(cxs[0] + r1 + cxs[1] - r2) / 2}" y="${cy - 10}" text-anchor="middle" font-size="13" style="fill:#e08600">${esc(f.wire || "สายตัวนำ")}</text>`;
+  }
+  return svgWrap(560, 268, s);
+}
+function figSphere(f) { return sphereSvg(f); }
+
+/* ---------- กราฟ V–r / E–r ของทรงกลมตัวนำ ---------- */
+function figSGraph(f) {
+  const ox = 80, oy = 206, pw = 130, ph = 150;
+  const X = (k) => ox + k * pw, Y = (v) => oy - v * ph;
+  let s = `<line class="solid" x1="${ox}" y1="${oy}" x2="${ox + 3.3 * pw}" y2="${oy}"/><line class="solid" x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - ph - 22}"/>`;
+  s += `<text x="${ox + 3.3 * pw + 8}" y="${oy + 5}" font-size="15" font-weight="700">r</text><text x="${ox - 10}" y="${oy - ph - 14}" text-anchor="end" font-size="15" font-weight="700">${f.which === "E" ? "E" : "V"}</text>`;
+  [1, 2, 3].forEach((k) => { s += `<line class="dim" x1="${X(k)}" y1="${oy - 4}" x2="${X(k)}" y2="${oy + 4}"/><text x="${X(k)}" y="${oy + 22}" text-anchor="middle" font-size="14">${k === 1 ? "R" : k + "R"}</text>`; });
+  s += `<text x="${ox - 8}" y="${Y(1) + 5}" text-anchor="end" font-size="13" style="fill:#e08600">${esc(f.top || (f.which === "E" ? "kQ/R²" : "kQ/R"))}</text><line class="dim" x1="${ox - 3}" y1="${Y(1)}" x2="${X(1)}" y2="${Y(1)}"/>`;
+  let d = "";
+  if (f.which === "E") {
+    d = `M${X(0)} ${Y(0)} L${X(1)} ${Y(0)} M${X(1)} ${Y(1)}`;
+    for (let k = 1; k <= 3.3; k += 0.05) d += ` L${X(k)} ${Y(1 / (k * k))}`;
+    s += `<line class="dim" x1="${X(1)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}"/>`;
+  } else {
+    d = `M${X(0)} ${Y(1)} L${X(1)} ${Y(1)}`;
+    for (let k = 1; k <= 3.3; k += 0.05) d += ` L${X(k)} ${Y(1 / k)}`;
+  }
+  s += `<path d="${d}" fill="none" stroke="#6c5ce7" stroke-width="3.5"/>`;
+  (f.marks || []).forEach((m) => {
+    const v = f.which === "E" ? (m.k < 1 ? 0 : 1 / (m.k * m.k)) : (m.k < 1 ? 1 : 1 / m.k);
+    s += `<line class="dim" x1="${X(m.k)}" y1="${oy}" x2="${X(m.k)}" y2="${Y(v)}"/><circle cx="${X(m.k)}" cy="${Y(v)}" r="6" fill="#ff8a1f" stroke="#fff" stroke-width="1.5"/>`;
+    if (m.label) s += `<text x="${X(m.k) + 10}" y="${Y(v) - 10}" font-size="14" font-weight="700" style="fill:#e08600">${esc(m.label)}</text>`;
+  });
+  
+  return svgWrap(560, 250, s);
+}
+
+/* ---------- มิชชัน: ศักย์ไฟฟ้าที่จุด P ---------- */
+function potAtP(item, st) {
+  const P = item.P || [0, 0];
+  let v = 0;
+  item.charges.forEach((c) => {
+    const q = c.unknown ? (st.s === "+" ? 1 : -1) * st.q : c.q;
+    v += (9 * q) / Math.hypot(P[0] - c.x, P[1] - c.y);
+  });
+  return v;
+}
+SIMS.potP = {
+  defaults: () => ({ s: "+", q: 1, done: false, ok: null }),
+  ok: (item, st) => Math.abs(potAtP(item, st) - item.targetV) < 1e-6,
+  failText: "ประจุที่เลือกยังไม่ทำให้ศักย์ไฟฟ้าที่จุด P ตรงตามเป้าหมาย",
+  submitNote: "ส่งแล้วแก้ไม่ได้ · ระบบจะไม่บอกว่าถูกก่อนส่ง",
+  act(st, btn) {
+    if (btn.dataset.act === "sign") st.s = btn.dataset.val;
+    if (btn.dataset.act === "q") st.q = Number(btn.dataset.val);
+  },
+  panel(item, st, ro) {
+    const unk = item.charges.find((c) => c.unknown);
+    return `
+    <div class="mission-goal"><span class="goal-chip atom">🔋 ศักย์ที่จุด P</span><span class="goal-text">${esc(item.goalText)}</span></div>
+    <p class="mission-hint">${esc(item.hint)}</p>
+    <div class="sim-box">${eSceneSvg(item, st)}</div>
+    <div class="ctrl-grid" style="grid-template-columns:1fr 2fr">
+      <div class="ctrl"><h4>ชนิดของประจุ ${esc(unk.name)}</h4>${signRow("1", st.s, ro)}</div>
+      <div class="ctrl"><h4>ขนาดของประจุ ${esc(unk.name)}</h4>${chipRow("q", "1", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], st.q, ro, (v) => `${v} nC`)}</div>
+    </div>`;
+  }
+};
+
+/* ---------- มิชชัน: แผ่นคู่ขนาน ---------- */
+SIMS.plate = {
+  defaults: (it) => ({
+    V: it.lock && it.lock.V !== undefined ? it.lock.V : it.vOpts ? it.vOpts[0] : it.V,
+    d: it.lock && it.lock.d !== undefined ? it.lock.d : it.dOpts ? it.dOpts[0] : it.d,
+    x: it.xOpts ? it.xOpts[0] : 0, done: false, ok: null
+  }),
+  ok(it, st) {
+    if (it.mode === "E") return Math.abs(st.V / (st.d / 100) - it.target) < 1e-6;
+    if (it.mode === "KE") return Math.abs(it.q * st.V - it.target) < 1e-9;
+    return Math.abs((it.V / it.d) * st.x - it.target) < 1e-9;
+  },
+  failText: "ค่าที่เลือกยังไม่ทำให้ได้ผลตามเป้าหมาย",
+  submitNote: "ส่งแล้วแก้ไม่ได้ · ระบบจะไม่บอกว่าถูกก่อนส่ง",
+  act(st, btn) { if (btn.dataset.act === "pl") st[btn.dataset.which] = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    const lk = it.lock || {};
+    let fig;
+    if (it.mode === "pt") fig = { V: `${it.V} V`, d: `${it.d} cm`, marks: [{ name: "P", t: 1 - st.x / it.d, v: `ห่างแผ่นลบ ${st.x} cm`, x: 250 }] };
+    else if (it.mode === "KE") fig = { V: `${st.V} V`, d: it.dTxt, charge: { t: 0.08, s: "+", label: `+${it.q} μC เริ่มจากหยุดนิ่ง`, move: 0.8, x: 250 } };
+    else fig = { V: `${st.V} V`, d: `${st.d} cm` };
+    let ctrl = "";
+    if (it.mode === "E") {
+      ctrl = `<div class="ctrl-grid" style="grid-template-columns:1fr 1fr">
+        <div class="ctrl"><h4>ความต่างศักย์ระหว่างแผ่น ${lk.V !== undefined ? '<span class="lock">🔒 ล็อก</span>' : ""}</h4>${chipRow("pl", "V", it.vOpts, st.V, ro || lk.V !== undefined, (v) => `${v} V`)}</div>
+        <div class="ctrl"><h4>ระยะห่างระหว่างแผ่น ${lk.d !== undefined ? '<span class="lock">🔒 ล็อก</span>' : ""}</h4>${chipRow("pl", "d", it.dOpts, st.d, ro || lk.d !== undefined, (v) => `${v} cm`)}</div></div>`;
+    } else if (it.mode === "KE") {
+      ctrl = `<div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>ความต่างศักย์ระหว่างแผ่น</h4>${chipRow("pl", "V", it.vOpts, st.V, ro, (v) => `${v} V`)}</div></div>`;
+    } else {
+      ctrl = `<div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>ตำแหน่งจุด P วัดจากแผ่นลบ</h4>${chipRow("pl", "x", it.xOpts, st.x, ro, (v) => `${v} cm`)}</div></div>`;
+    }
+    return `<div class="mission-goal"><span class="goal-chip atom">🔌 แผ่นคู่ขนาน</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box">${platesSvg(fig)}</div>${ctrl}`;
+  }
+};
+
+/* ---------- มิชชัน: ทรงกลมตัวนำ ---------- */
+SIMS.sph = {
+  defaults: (it) => ({ Q: it.qOpts ? it.qOpts[0] : 0, r: it.rOpts ? it.rOpts[0] : 0, R2: it.r2Opts ? it.r2Opts[0] : 0, done: false, ok: null }),
+  ok(it, st) {
+    if (it.mode === "V") return Math.abs((9 * st.Q) / (it.R / 100) - it.target) < 1e-6;
+    if (it.mode === "Eout") return Math.abs((9 * it.Q) / Math.pow(st.r / 100, 2) - it.target) < 1e-6;
+    return Math.abs((it.Q1 * st.R2) / (it.R1 + st.R2) - it.target) < 1e-9;
+  },
+  failText: "ค่าที่เลือกยังไม่ทำให้ได้ผลตามเป้าหมาย",
+  submitNote: "ส่งแล้วแก้ไม่ได้ · ระบบจะไม่บอกว่าถูกก่อนส่ง",
+  act(st, btn) { if (btn.dataset.act === "sp") st[btn.dataset.which] = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    let fig, ctrl;
+    if (it.mode === "V") {
+      fig = { R: `${it.R} cm`, Q: `Q = +${st.Q} nC` };
+      ctrl = `<div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>ประจุที่ให้แก่ทรงกลม</h4>${chipRow("sp", "Q", it.qOpts, st.Q, ro, (v) => `+${v} nC`)}</div></div>`;
+    } else if (it.mode === "Eout") {
+      fig = { R: `${it.R} cm`, Q: `Q = +${it.Q} nC`, rp: 46, pts: [{ name: "P", k: st.r / it.R, lab: `r = ${st.r} cm` }] };
+      ctrl = `<div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>ระยะ r ของจุด P จากจุดศูนย์กลางทรงกลม</h4>${chipRow("sp", "r", it.rOpts, st.r, ro, (v) => `${v} cm`)}</div></div>`;
+    } else {
+      const rpx = (R) => R * 3.2;
+      fig = { spheres: [{ R: `${it.R1} cm`, Q: `+${it.Q1} nC`, rp: rpx(it.R1) }, { R: `${st.R2} cm`, Q: "ไม่มีประจุ", neutral: true, rp: rpx(st.R2) }], wire: "ต่อด้วยลวดตัวนำ" };
+      ctrl = `<div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>รัศมีทรงกลมที่ 2</h4>${chipRow("sp", "R2", it.r2Opts, st.R2, ro, (v) => `${v} cm`)}</div></div>`;
+    }
+    return `<div class="mission-goal"><span class="goal-chip atom">⚪ ทรงกลมตัวนำ</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box">${sphereSvg(fig)}</div>${ctrl}`;
+  }
+};
+
 /* ============================== เรนเดอร์ข้อสอบ ============================== */
 const isAnswered = (item) => {
   const a = answers[item.id];
@@ -1688,7 +1900,7 @@ function buildItem(item, no, ctx) {
     });
     const key = ctx.readOnly && ctx.reveal && ctx.detail && !isFull(ctx.detail[item.id])
       ? `<p class="small-note" style="margin:8px 0 0">คำตอบที่ถูก: ${item.blanks.map((b) => esc(b.answer)).join(" · ")}</p>` : "";
-    body = `<p class="q-text fill-text">${html}</p>${key}`;
+    body = `${item.figure ? figure(item.figure) : ""}<p class="q-text fill-text">${html}</p>${key}`;
   } else if (item.type === "choice") {
     const opts = item.choices.map((c) => {
       const mine = a === c.key, right = c.key === item.answer;
