@@ -285,7 +285,7 @@ function figure(f) {
   if (!f) return "";
   const map = {
     line: figLine, right: figRight, square: figSquare, float: figFloat, hang: figHang, electroscope: figElectroscope, pith: figPith,
-    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv, bp: figBp, soln: figSoln, circ: figCirc, lens: figLens, buoy: figBuoy, pulley: figPulley, lever: figLever, vt: figVt, cliff: figCliff
+    electro: figElectro, balance: figBalance, water: figWater, fsgraph: figFsGraph, track: figTrack, perp: figPerp, escene: figEScene, pendE: figPendE, galv: figGalv, bp: figBp, soln: figSoln, circ: figCirc, lens: figLens, buoy: figBuoy, pulley: figPulley, lever: figLever, vt: figVt, cliff: figCliff, cyl: figCyl, chroma: figChroma, mirror: figMirror, tank: figTank, ramp: figRamp
   };
   return `<div class="fig-wrap">${map[f.kind](f)}</div>`;
 }
@@ -1339,10 +1339,10 @@ function figVt(f) {
   for (let v = 0; v <= vm; v += f.vstep || 2) s += `<line x1="${x0}" y1="${Y(v)}" x2="${x0 + pw}" y2="${Y(v)}" stroke="#ece8fb"/><text x="${x0 - 9}" y="${Y(v) + 4}" text-anchor="end" font-size="12">${v}</text>`;
   for (let t = 0; t <= tm; t += f.tstep || 2) s += `<line class="dim" x1="${X(t)}" y1="${y0}" x2="${X(t)}" y2="${y0 + 5}"/><text x="${X(t)}" y="${y0 + 20}" text-anchor="middle" font-size="12">${t}</text>`;
   s += `<line class="solid" x1="${x0}" y1="${y0}" x2="${x0 + pw + 10}" y2="${y0}"/><line class="solid" x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - ph - 12}"/>`;
-  s += `<polygon points="${f.pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="rgba(108,92,231,.18)"/>`;
+  if (!f.nofill) s += `<polygon points="${f.pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="rgba(108,92,231,.18)"/>`;
   s += `<polyline points="${f.pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="none" stroke="#6c5ce7" stroke-width="3.6" stroke-linejoin="round"/>`;
   f.pts.forEach((p) => { s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="#ff5f9e"/>`; });
-  s += `<text x="${x0 + pw / 2}" y="${y0 + 42}" text-anchor="middle" font-size="13">เวลา t (s)</text><text x="20" y="${y0 - ph / 2}" transform="rotate(-90 20 ${y0 - ph / 2})" text-anchor="middle" font-size="13">ความเร็ว v (m/s)</text>`;
+  s += `<text x="${x0 + pw / 2}" y="${y0 + 42}" text-anchor="middle" font-size="13">${f.xlab || "เวลา t (s)"}</text><text x="20" y="${y0 - ph / 2}" transform="rotate(-90 20 ${y0 - ph / 2})" text-anchor="middle" font-size="13">${f.ylab || "ความเร็ว v (m/s)"}</text>`;
   return `<svg class="fig" viewBox="0 0 560 270" role="img">${s}</svg>`;
 }
 
@@ -1367,7 +1367,7 @@ function flaskSvg(x, vol, maxV, color, l1, l2) {
 function concSvg(it, st) {
   let s = "";
   if (it.mode === "make") {
-    s += beakerSvg(40, 120, 18, "#f4efe0", "ตัวถูกละลาย", `น้ำตาล ${st.a} g`);
+    s += beakerSvg(40, 120, 18, "#f4efe0", "ตัวถูกละลาย", `${st.a} g`);
     s += `<text x="170" y="128" font-size="24" style="fill:#6f68b0">+ น้ำ →</text>`;
     s += flaskSvg(290, st.b, 500, "#cfe8ff", "ขวดวัดปริมาตร", `ปริมาตรรวม ${st.b} mL`);
     s += `<text x="412" y="128" text-anchor="start" font-size="16" font-weight="700" style="fill:#4f3fd0">เข้มข้น = ? % w/v</text>`;
@@ -1392,7 +1392,7 @@ SIMS.conc = {
   act(st, btn) { if (btn.dataset.act === "c") st[btn.dataset.which] = Number(btn.dataset.val); },
   panel(it, st, ro) {
     const lk = it.lock || {};
-    const la = it.mode === "make" ? "มวลน้ำตาลที่ชั่ง" : "ปริมาตรสารละลายเดิมที่ตวง";
+    const la = it.mode === "make" ? "มวลตัวถูกละลายที่ชั่ง" : "ปริมาตรสารละลายเดิมที่ตวง";
     const ua = it.mode === "make" ? "g" : "mL";
     return `<div class="mission-goal"><span class="goal-chip atom">🧪 เตรียมสารละลาย</span><span class="goal-text">${esc(it.goalText)}</span></div>
       <p class="mission-hint">${esc(it.hint)}</p>
@@ -1508,6 +1508,103 @@ TYPES.short = {
     return `${figure(it.figure)}<p class="q-text">${esc(it.prompt)}</p>
       ${ro ? "" : '<p class="mission-hint">กรอกเป็นตัวเลข (ทศนิยมได้) ไม่ต้องใส่หน่วย · ช่องละครึ่งคะแนน</p>'}
       <div class="sh-box">${rows}</div>`;
+  }
+};
+
+/* ============================== ใบงานที่ 3 (m3-entrance) : รูป/เครื่องจำลองเพิ่ม ============================== */
+/* ---------- กระบอกตวง : หาปริมาตรวัตถุโดยแทนที่น้ำ ---------- */
+function figCyl(f) {
+  const Y = (v) => 250 - v * 2;
+  const cyl = (x, level, block, cap) => {
+    let s = `<rect x="${x}" y="${Y(level)}" width="64" height="${250 - Y(level)}" fill="#bfe3ff" opacity=".85"/>`;
+    if (block) s += `<rect x="${x + 17}" y="${250 - 30}" width="30" height="30" rx="3" fill="#9aa3c7" stroke="#5b52a8" stroke-width="2"/>`;
+    s += `<path d="M${x} 40 V250 H${x + 64} V40" fill="none" stroke="#5b52a8" stroke-width="2.6"/>`;
+    for (let v = 0; v <= 100; v += 10) s += `<line x1="${x + 64}" y1="${Y(v)}" x2="${x + 64 - (v % 50 === 0 ? 14 : 8)}" y2="${Y(v)}" stroke="#5b52a8" stroke-width="1.4"/>${v % 20 === 0 ? `<text x="${x + 72}" y="${Y(v) + 4}" font-size="11">${v}</text>` : ""}`;
+    s += `<line x1="${x - 8}" y1="${Y(level)}" x2="${x + 64}" y2="${Y(level)}" stroke="#e08600" stroke-width="2" stroke-dasharray="4 3"/><text x="${x - 12}" y="${Y(level) + 4}" text-anchor="end" font-size="14" font-weight="700" style="fill:#e08600">${level} mL</text>`;
+    s += `<text x="${x + 32}" y="276" text-anchor="middle" font-size="14" font-weight="600">${cap}</text>`;
+    return s;
+  };
+  let s = cyl(110, f.v1, false, "ก่อนใส่วัตถุ") + cyl(330, f.v2, true, "หลังใส่วัตถุ (จมสนิท)");
+  s += `<text x="236" y="150" text-anchor="middle" font-size="22" style="fill:#6f68b0">→</text><text x="470" y="120" font-size="15" font-weight="600">มวลวัตถุ ${f.mass} g</text>`;
+  return `<svg class="fig" viewBox="0 0 560 290" role="img">${s}</svg>`;
+}
+
+/* ---------- แผ่นโครมาโทกราฟี ---------- */
+function figChroma(f) {
+  const x0 = 230, w = 120, y0 = 270, sc = 22, yf = y0 - f.front * sc;
+  let s = `<rect x="${x0}" y="${yf - 24}" width="${w}" height="${y0 - yf + 44}" fill="#fffdf2" stroke="#b9b2e6" stroke-width="2"/>`;
+  s += `<line x1="${x0}" y1="${y0}" x2="${x0 + w}" y2="${y0}" stroke="#5b52a8" stroke-width="2"/><text x="${x0 + w + 10}" y="${y0 + 4}" font-size="13">เส้นเริ่มต้น</text>`;
+  s += `<line x1="${x0}" y1="${yf}" x2="${x0 + w}" y2="${yf}" stroke="#2f80ff" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${x0 + w + 10}" y="${yf + 4}" font-size="13" style="fill:#1b5bd1">แนวหน้าตัวทำละลาย</text>`;
+  s += `<line class="dim" x1="190" y1="${y0}" x2="190" y2="${yf}"/>`;
+  for (let c = 0; c <= f.front; c++) s += `<line class="dim" x1="${c % 5 === 0 ? 178 : 184}" y1="${y0 - c * sc}" x2="190" y2="${y0 - c * sc}"/>${c % 2 === 0 ? `<text x="172" y="${y0 - c * sc + 4}" text-anchor="end" font-size="11">${c}</text>` : ""}`;
+  s += `<text x="178" y="${yf - 30}" text-anchor="end" font-size="12" style="fill:#6f68b0">cm</text>`;
+  f.spots.forEach((sp, i) => {
+    const y = y0 - sp.d * sc, x = x0 + w / 2;
+    s += `<ellipse cx="${x}" cy="${y}" rx="15" ry="9" fill="${sp.color}" stroke="#5b52a8" stroke-width="1.6"/><text x="${x + 26}" y="${y + 4}" font-size="14" font-weight="700">${esc(sp.name)}</text>`;
+  });
+  return `<svg class="fig" viewBox="0 0 560 300" role="img">${s}</svg>`;
+}
+
+/* ---------- กระจกเงาราบ ---------- */
+function figMirror(f) {
+  const mx = 430, sc = Math.min(6, 300 / f.u), ox = mx - f.u * sc, ny = mx - (f.u - f.move) * sc, ay = 170;
+  let s = `<line x1="${mx}" y1="40" x2="${mx}" y2="240" stroke="#5b52a8" stroke-width="5"/>`;
+  for (let y = 46; y < 240; y += 14) s += `<line x1="${mx}" y1="${y}" x2="${mx + 14}" y2="${y + 12}" stroke="#8d86c9" stroke-width="2"/>`;
+  s += `<text x="${mx + 4}" y="30" text-anchor="middle" font-size="14" font-weight="600">กระจกเงาราบ</text>`;
+  s += `<line class="solid" x1="20" y1="${ay}" x2="${mx}" y2="${ay}" style="stroke-dasharray:2 5;stroke-width:1.2"/>`;
+  s += `<line x1="${ox}" y1="${ay}" x2="${ox}" y2="${ay - 70}" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round"/><polygon points="${ox},${ay - 82} ${ox - 8},${ay - 66} ${ox + 8},${ay - 66}" fill="#ff8a1f"/><text x="${ox}" y="${ay + 24}" text-anchor="middle" font-size="14" font-weight="600">วัตถุ</text>`;
+  s += dimH(ox, mx, ay + 64, `${f.u} cm`);
+  s += `<line x1="${ny}" y1="${ay}" x2="${ny}" y2="${ay - 70}" stroke="#ff8a1f" stroke-width="3" stroke-dasharray="5 4" opacity=".7"/><text x="${ny}" y="${ay + 24}" text-anchor="middle" font-size="13" style="fill:#e08600">ตำแหน่งใหม่</text>`;
+  s += `${arrowLine(ox, ay - 104, ny - 4, ay - 104)}<text x="${(ox + ny) / 2}" y="${ay - 114}" text-anchor="middle" font-size="13" style="fill:#e08600">เดินเข้าหา ${f.move} cm</text>`;
+  return `<svg class="fig" viewBox="0 0 560 260" role="img">${s}</svg>`;
+}
+
+/* ---------- ถังน้ำ : ความดัน ---------- */
+function figTank(f) {
+  let s = `<polygon points="150,90 390,90 386,230 154,230" fill="#bfe3ff" opacity=".85"/><path d="M146 50 L154 230 H386 L394 50" fill="none" stroke="#5b52a8" stroke-width="3" stroke-linejoin="round"/>`;
+  s += `<line x1="150" y1="90" x2="390" y2="90" stroke="#2f80ff" stroke-width="2" stroke-dasharray="6 3"/><text x="270" y="72" text-anchor="middle" font-size="14" style="fill:#1b5bd1">ผิวน้ำ (เปิดสู่บรรยากาศ)</text>`;
+  s += `<circle cx="270" cy="226" r="6" fill="#26214d"/><text x="282" y="214" font-size="15" font-weight="700">P</text>`;
+  s += dimV(112, 90, 228, `ลึก ${f.h}`);
+  s += `<text x="270" y="150" text-anchor="middle" font-size="15" font-weight="600">${esc(f.liquid)}</text><text x="270" y="172" text-anchor="middle" font-size="13" style="fill:#6f68b0">${esc(f.dens)}</text>`;
+  return `<svg class="fig" viewBox="0 0 520 256" role="img">${s}</svg>`;
+}
+
+/* ---------- ทางลาด ---------- */
+function figRamp(f) {
+  const ang = (Math.atan2(f.hpx, 380) * 180) / Math.PI, bx = 250, by = 220 - (f.hpx * (bx - 60)) / 380;
+  let s = `<polygon points="60,220 440,220 440,${220 - f.hpx}" fill="#d9d3ff" stroke="#5b52a8" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s += `<g transform="translate(${bx},${by}) rotate(${-ang})"><rect x="-28" y="-36" width="56" height="36" rx="4" fill="#ffd9b0" stroke="#a55f00" stroke-width="2"/><text x="0" y="-13" text-anchor="middle" font-size="14" font-weight="700">${f.w} N</text></g>`;
+  s += `<text x="${bx}" y="${by + 30}" text-anchor="middle" font-size="14" style="fill:#e08600" transform="rotate(${-ang} ${bx} ${by + 30})">ยาว ${f.len}</text>`;
+  s += dimV(500, 220 - f.hpx, 220, `สูง ${f.hgt}`);
+  s += `<text x="250" y="246" text-anchor="middle" font-size="13" style="fill:#6f68b0">ทางลาดเกลี้ยง ดันกล่องขึ้นด้วยแรงขนานกับทางลาด</text>`;
+  return `<svg class="fig" viewBox="0 0 540 256" role="img">${s}</svg>`;
+}
+
+/* ---------- การหักเหของแสง ---------- */
+function refractSvg(it, st) {
+  const ox = 280, oy = 140, r = 120, t1 = (it.th1 * Math.PI) / 180;
+  let s = `<rect x="30" y="${oy}" width="500" height="130" fill="#bfe3ff" opacity=".6"/><line x1="30" y1="${oy}" x2="530" y2="${oy}" stroke="#5b52a8" stroke-width="2.6"/>`;
+  s += `<line x1="${ox}" y1="14" x2="${ox}" y2="${oy + 124}" stroke="#a9a3d8" stroke-width="1.6" stroke-dasharray="6 5"/><text x="${ox + 8}" y="26" font-size="13" style="fill:#6f68b0">เส้นปกติ</text>`;
+  const ix = ox - r * Math.sin(t1), iy = oy - r * Math.cos(t1);
+  s += `<line x1="${ix}" y1="${iy}" x2="${ox}" y2="${oy}" stroke="#ff8a1f" stroke-width="4"/>${`<polygon points="${ox},${oy} ${ox - 14 * Math.sin(t1) - 8 * Math.cos(t1)},${oy - 14 * Math.cos(t1) + 8 * Math.sin(t1)} ${ox - 14 * Math.sin(t1) + 8 * Math.cos(t1)},${oy - 14 * Math.cos(t1) - 8 * Math.sin(t1)}" fill="#ff8a1f"/>`}`;
+  s += `<text x="${ox - 78}" y="${oy - 26}" text-anchor="end" font-size="16" font-weight="700" style="fill:#e08600">θ₁ = ${it.th1}°</text>`;
+  s += `<text x="46" y="38" font-size="15" font-weight="600">อากาศ (n = 1.0)</text><text x="46" y="${oy + 28}" font-size="15" font-weight="600">ตัวกลางโปร่งใส (n = ${st.k >= 0 ? it.nOpts[st.k].l : "?"})</text>`;
+  if (st.done && st.k >= 0) {
+    const t2 = Math.asin(Math.sin(t1) / it.nOpts[st.k].v);
+    s += `<line x1="${ox}" y1="${oy}" x2="${ox + r * Math.sin(t2)}" y2="${oy + r * Math.cos(t2)}" stroke="#ff5f9e" stroke-width="4"/><text x="${ox + 70}" y="${oy + 70}" font-size="15" font-weight="700" style="fill:#c21f3d">θ₂ = ${Math.round((t2 * 180) / Math.PI * 10) / 10}°</text>`;
+  } else s += `<text x="${ox + 70}" y="${oy + 70}" font-size="15" font-weight="700" style="fill:#c21f3d">θ₂ = ?</text>`;
+  return `<svg class="fig" viewBox="0 0 560 270" role="img">${s}</svg>`;
+}
+SIMS.refract = {
+  defaults: () => ({ k: -1, done: false, ok: null }),
+  ok(it, st) { return st.k >= 0 && Math.abs((Math.asin(Math.sin((it.th1 * Math.PI) / 180) / it.nOpts[st.k].v) * 180) / Math.PI - it.target) < 1e-6; },
+  failText: "ตัวกลางที่เลือกยังทำให้รังสีหักเหไม่ตรงตามเป้าหมาย",
+  act(st, btn) { if (btn.dataset.act === "rn") st.k = Number(btn.dataset.val); },
+  panel(it, st, ro) {
+    return `<div class="mission-goal"><span class="goal-chip atom">🔦 การหักเหของแสง</span><span class="goal-text">${esc(it.goalText)}</span></div>
+      <p class="mission-hint">${esc(it.hint)}</p>
+      <div class="sim-box">${refractSvg(it, st)}</div>
+      <div class="ctrl-grid" style="grid-template-columns:1fr"><div class="ctrl"><h4>เลือกดัชนีหักเหของตัวกลาง (n)</h4>${chipRow("rn", "k", it.nOpts.map((_, i) => i), st.k, ro, (i) => `n = ${it.nOpts[i].l}`)}</div></div>`;
   }
 };
 
